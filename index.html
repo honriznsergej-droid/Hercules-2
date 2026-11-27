@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Геракл: Сад Гесперид</title>
+    <link rel="preload" as="image" href="hero.png" fetchpriority="high">
+    <link rel="preload" as="image" href="heromonkey.png" fetchpriority="high">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
     <style>
@@ -160,16 +162,16 @@
                 <div class="grid grid-cols-2 gap-2.5">
                     <button type="button" id="char-btn-heracles" data-char="heracles" class="char-select-btn flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-2xl bg-amber-400/20 border-2 border-amber-300 text-amber-200 shadow-lg transition cursor-pointer">
                         <div class="w-12 h-12 rounded-xl bg-slate-950/60 border border-amber-300/40 flex items-center justify-center overflow-hidden">
-                            <img id="preview-heracles" alt="Геракл" class="w-full h-full object-contain hidden">
-                            <span id="fallback-heracles" class="text-2xl">🏛️</span>
+                            <img id="preview-heracles" src="hero.png" alt="Геракл" fetchpriority="high" decoding="sync" class="w-full h-full object-contain">
+                            <span id="fallback-heracles" class="text-2xl hidden">🏛️</span>
                         </div>
                         <span class="text-xs font-black tracking-wide">Геракл</span>
                     </button>
 
                     <button type="button" id="char-btn-monkey" data-char="monkey" class="char-select-btn flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border-2 border-white/15 hover:border-amber-300/50 text-slate-300 transition cursor-pointer">
                         <div class="w-12 h-12 rounded-xl bg-slate-950/60 border border-amber-300/40 flex items-center justify-center overflow-hidden">
-                            <img id="preview-monkey" alt="Геракл обезьяна" class="w-full h-full object-contain hidden">
-                            <span id="fallback-monkey" class="text-2xl">🐵</span>
+                            <img id="preview-monkey" src="heromonkey.png" alt="Геракл обезьяна" fetchpriority="high" decoding="sync" class="w-full h-full object-contain">
+                            <span id="fallback-monkey" class="text-2xl hidden">🐵</span>
                         </div>
                         <span class="text-xs font-black tracking-wide">Геракл обезьяна</span>
                     </button>
@@ -364,43 +366,63 @@
             });
         }
 
-        function updateCharSelectorUI() {
+        // Обновление активного состояния кнопок выбора героя
+        function selectCharacter(charKey) {
+            game.selectedChar = charKey;
+            localStorage.setItem('heraclesSelectedChar', charKey);
             charButtons.forEach((btn) => {
-                const isSelected = btn.dataset.char === game.selectedChar;
-                btn.className = isSelected
+                const isActive = btn.dataset.char === charKey;
+                btn.className = isActive
                     ? 'char-select-btn flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-2xl bg-amber-400/20 border-2 border-amber-300 text-amber-200 shadow-lg transition cursor-pointer'
                     : 'char-select-btn flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border-2 border-white/15 hover:border-amber-300/50 text-slate-300 transition cursor-pointer';
             });
         }
 
         charButtons.forEach((btn) => {
-            btn.addEventListener('click', () => {
-                game.selectedChar = btn.dataset.char;
-                localStorage.setItem('heraclesSelectedChar', game.selectedChar);
-                updateCharSelectorUI();
-            });
+            btn.addEventListener('click', () => selectCharacter(btn.dataset.char));
         });
-        updateCharSelectorUI();
+        selectCharacter(game.selectedChar);
 
-        // Загрузка спрайтов персонажей из GitHub
-        loadFirstAvailableImage(
-            ['hero.png', 'hero.PNG', 'hero.webp', 'hero.jpg'],
-            (img, src) => {
-                game.heroImages.heracles = img;
-                previewHeracles.src = src;
-                previewHeracles.classList.remove('hidden');
-                fallbackHeracles.classList.add('hidden');
+        // Загрузка спрайтов персонажей из GitHub (используем уже предзагруженные теги img напрямую)
+        function bindCharacterSprite(imgEl, fallbackEl, charKey, candidates) {
+            let candidateIdx = 0;
+
+            const markReady = () => {
+                if (imgEl.naturalWidth > 0) {
+                    game.heroImages[charKey] = imgEl;
+                    imgEl.classList.remove('hidden');
+                    fallbackEl.classList.add('hidden');
+                }
+            };
+
+            if (imgEl.complete && imgEl.naturalWidth > 0) {
+                markReady();
+            } else {
+                imgEl.addEventListener('load', markReady);
+                imgEl.addEventListener('error', () => {
+                    candidateIdx += 1;
+                    if (candidateIdx < candidates.length) {
+                        imgEl.src = candidates[candidateIdx];
+                    } else {
+                        imgEl.classList.add('hidden');
+                        fallbackEl.classList.remove('hidden');
+                    }
+                });
             }
+        }
+
+        bindCharacterSprite(
+            previewHeracles,
+            fallbackHeracles,
+            'heracles',
+            ['hero.png', 'hero.PNG', 'hero.webp', 'hero.jpg']
         );
 
-        loadFirstAvailableImage(
-            ['heromonkey.png', 'heromonkey.PNG', 'heromonkey.webp', 'heromonkey.jpg', 'heromonkey.JPG'],
-            (img, src) => {
-                game.heroImages.monkey = img;
-                previewMonkey.src = src;
-                previewMonkey.classList.remove('hidden');
-                fallbackMonkey.classList.add('hidden');
-            }
+        bindCharacterSprite(
+            previewMonkey,
+            fallbackMonkey,
+            'monkey',
+            ['heromonkey.png', 'heromonkey.PNG', 'heromonkey.webp', 'heromonkey.jpg', 'heromonkey.JPG']
         );
 
         // Загрузка пользовательского фона
