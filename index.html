@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Геракл: Сад Гесперид</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #0c192c;
+            font-family: 'Nunito', sans-serif;
+            touch-action: none;
+        }
+        .antique-font {
+            font-family: 'Cinzel', serif;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="relative w-screen h-screen overflow-hidden">
+
+    <!-- Полноэкранный игровой Canvas 60 FPS -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Современный полупрозрачный HUD поверх игрового мира -->
+    <div class="fixed top-0 inset-x-0 z-20 pointer-events-none p-3 sm:p-5 flex items-start justify-between gap-2">
+        <!-- Левый блок: Счет и Комбо -->
+        <div class="flex items-center gap-2 sm:gap-3 pointer-events-auto">
+            <div class="bg-slate-950/65 backdrop-blur-md border border-amber-300/40 rounded-2xl px-3.5 py-2 sm:px-5 sm:py-2.5 shadow-xl flex items-center gap-2.5">
+                <svg viewBox="0 0 36 36" class="w-7 h-7 sm:w-8 sm:h-8 drop-shadow-[0_0_8px_rgba(250,204,21,0.75)] shrink-0">
+                    <defs>
+                        <radialGradient id="hudGoldApple" cx="35%" cy="30%" r="70%">
+                            <stop offset="0%" stop-color="#fef9c3"/>
+                            <stop offset="45%" stop-color="#facc15"/>
+                            <stop offset="100%" stop-color="#b45309"/>
+                        </radialGradient>
+                    </defs>
+                    <path d="M18 9 Q20 4 24 3" stroke="#78350f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <ellipse cx="24" cy="6" rx="4.5" ry="2.2" transform="rotate(-25 24 6)" fill="#22c55e"/>
+                    <circle cx="18" cy="20" r="11.5" fill="url(#hudGoldApple)" stroke="#78350f" stroke-width="1.5"/>
+                    <ellipse cx="14" cy="15" rx="3.2" ry="1.8" transform="rotate(-35 14 15)" fill="#ffffff" opacity="0.8"/>
+                </svg>
+                <div>
+                    <div class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-amber-200/80">Яблоки</div>
+                    <div id="hud-score" class="text-xl sm:text-3xl font-black text-amber-300 leading-none">0</div>
+                </div>
+            </div>
+
+            <div id="combo-badge" class="opacity-0 scale-90 transition-all duration-200 bg-gradient-to-r from-amber-500/90 to-orange-600/90 backdrop-blur-md border border-yellow-200 rounded-2xl px-3 py-2 shadow-lg">
+                <div class="text-[10px] font-black uppercase text-amber-100">Серия</div>
+                <div id="hud-combo" class="text-lg sm:text-2xl font-black text-white leading-none">x2</div>
+            </div>
+        </div>
+
+        <!-- Центральный блок: Жизни (3 золотых сердца) -->
+        <div class="bg-slate-950/65 backdrop-blur-md border border-amber-300/40 rounded-2xl px-3.5 py-2 sm:px-5 sm:py-2.5 shadow-xl flex items-center gap-1.5 sm:gap-2">
+            <span id="heart-0" class="text-xl sm:text-2xl transition-transform duration-300">❤️</span>
+            <span id="heart-1" class="text-xl sm:text-2xl transition-transform duration-300">❤️</span>
+            <span id="heart-2" class="text-xl sm:text-2xl transition-transform duration-300">❤️</span>
+        </div>
+
+        <!-- Правый блок: Рекорд и Звук -->
+        <div class="flex items-center gap-2 pointer-events-auto">
+            <div class="hidden sm:flex bg-slate-950/65 backdrop-blur-md border border-amber-300/40 rounded-2xl px-4 py-2.5 shadow-xl items-center gap-2">
+                <span class="text-xl">👑</span>
+                <div>
+                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-200/80">Рекорд</div>
+                    <div id="hud-high" class="text-xl font-black text-emerald-300 leading-none">0</div>
+                </div>
+            </div>
+
+            <button id="sound-btn" class="bg-slate-950/65 hover:bg-slate-900/80 backdrop-blur-md border border-amber-300/40 rounded-2xl p-2.5 sm:p-3 text-xl sm:text-2xl shadow-xl transition active:scale-95 cursor-pointer">
+                <span id="sound-icon">🔊</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Индикатор активного бонуса Амброзии -->
+    <div id="fever-bar-wrap" class="fixed top-20 left-1/2 -translate-x-1/2 z-20 hidden items-center gap-2 bg-amber-950/80 backdrop-blur-md border border-yellow-300 px-4 py-1.5 rounded-full shadow-xl pointer-events-none">
+        <span class="text-base animate-spin">✨</span>
+        <span class="text-xs font-black uppercase tracking-wider text-yellow-200">Дар Гесперид: Двойные очки!</span>
+    </div>
+
+    <!-- Стартовый / Финальный оверлей -->
+    <div id="menu-overlay" class="fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-gradient-to-b from-slate-900/95 via-indigo-950/95 to-slate-950/95 border-2 border-amber-300/70 rounded-[2rem] p-6 sm:p-8 max-w-md w-full text-center shadow-2xl">
+            <div class="flex items-center justify-center gap-2 text-5xl sm:text-6xl mb-2 drop-shadow-lg">
+                <span>🏛️</span>
+                <svg viewBox="0 0 36 36" class="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-[0_0_12px_rgba(250,204,21,0.85)]">
+                    <defs>
+                        <radialGradient id="titleGoldApple" cx="35%" cy="30%" r="70%">
+                            <stop offset="0%" stop-color="#fef9c3"/>
+                            <stop offset="45%" stop-color="#facc15"/>
+                            <stop offset="100%" stop-color="#b45309"/>
+                        </radialGradient>
+                    </defs>
+                    <path d="M18 9 Q20 4 24 3" stroke="#78350f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <ellipse cx="24" cy="6" rx="4.5" ry="2.2" transform="rotate(-25 24 6)" fill="#22c55e"/>
+                    <circle cx="18" cy="20" r="11.5" fill="url(#titleGoldApple)" stroke="#78350f" stroke-width="1.5"/>
+                    <ellipse cx="14" cy="15" rx="3.2" ry="1.8" transform="rotate(-35 14 15)" fill="#ffffff" opacity="0.8"/>
+                </svg>
+                <span>🏺</span>
+            </div>
+            <h1 id="menu-title" class="antique-font text-2xl sm:text-4xl font-black bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 bg-clip-text text-transparent mb-2">
+                ГЕРАКЛ: САД ГЕСПЕРИД
+            </h1>
+            <p id="menu-subtitle" class="text-amber-100/90 text-xs sm:text-sm font-bold leading-relaxed mb-5">
+                Двигай Геракла пальцем, мышкой или стрелками <span class="text-amber-300">← →</span> и лови золотые яблоки в античный горшок с Медузой!
+            </p>
+
+            <!-- Подсказка по предметам -->
+            <div class="grid grid-cols-3 gap-2 mb-5 text-xs font-extrabold">
+                <div class="bg-white/5 border border-amber-400/30 rounded-2xl p-2.5">
+                    <svg viewBox="0 0 36 36" class="w-8 h-8 mx-auto mb-1 drop-shadow-[0_0_8px_rgba(250,204,21,0.75)]">
+                        <defs>
+                            <radialGradient id="cardGoldApple" cx="35%" cy="30%" r="70%">
+                                <stop offset="0%" stop-color="#fef9c3"/>
+                                <stop offset="45%" stop-color="#facc15"/>
+                                <stop offset="100%" stop-color="#b45309"/>
+                            </radialGradient>
+                        </defs>
+                        <path d="M18 9 Q20 4 24 3" stroke="#78350f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                        <ellipse cx="24" cy="6" rx="4.5" ry="2.2" transform="rotate(-25 24 6)" fill="#22c55e"/>
+                        <circle cx="18" cy="20" r="11.5" fill="url(#cardGoldApple)" stroke="#78350f" stroke-width="1.5"/>
+                        <ellipse cx="14" cy="15" rx="3.2" ry="1.8" transform="rotate(-35 14 15)" fill="#ffffff" opacity="0.8"/>
+                    </svg>
+                    <div class="text-amber-300">Яблоко</div>
+                    <div class="text-[11px] text-slate-300">+1 очко</div>
+                </div>
+                <div class="bg-white/5 border border-emerald-400/30 rounded-2xl p-2.5">
+                    <div class="text-2xl mb-1">🍯</div>
+                    <div class="text-emerald-300">Амброзия</div>
+                    <div class="text-[11px] text-slate-300">x2 очки + ❤️</div>
+                </div>
+                <div class="bg-white/5 border border-rose-400/30 rounded-2xl p-2.5">
+                    <div class="text-2xl mb-1">⚡</div>
+                    <div class="text-rose-400">Молния</div>
+                    <div class="text-[11px] text-slate-300">Не ловить!</div>
+                </div>
+            </div>
+
+            <!-- Выбор персонажа из GitHub (hero.png / heromonkey.png) -->
+            <div class="mb-5">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-200/80 mb-2">Выбери героя</div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" id="char-btn-heracles" data-char="heracles" class="char-select-btn flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-2xl bg-amber-400/20 border-2 border-amber-300 text-amber-200 shadow-lg transition cursor-pointer">
+                        <div class="w-12 h-12 rounded-xl bg-slate-950/60 border border-amber-300/40 flex items-center justify-center overflow-hidden">
+                            <img id="preview-heracles" alt="Геракл" class="w-full h-full object-contain hidden">
+                            <span id="fallback-heracles" class="text-2xl">🏛️</span>
+                        </div>
+                        <span class="text-xs font-black tracking-wide">Геракл</span>
+                    </button>
+
+                    <button type="button" id="char-btn-monkey" data-char="monkey" class="char-select-btn flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border-2 border-white/15 hover:border-amber-300/50 text-slate-300 transition cursor-pointer">
+                        <div class="w-12 h-12 rounded-xl bg-slate-950/60 border border-amber-300/40 flex items-center justify-center overflow-hidden">
+                            <img id="preview-monkey" alt="Геракл обезьяна" class="w-full h-full object-contain hidden">
+                            <span id="fallback-monkey" class="text-2xl">🐵</span>
+                        </div>
+                        <span class="text-xs font-black tracking-wide">Геракл обезьяна</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Блок результатов игры -->
+            <div id="gameover-stats" class="hidden bg-amber-950/50 border border-amber-400/40 rounded-2xl p-4 mb-5">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <div class="text-[11px] font-bold uppercase text-amber-200/70">Собрано</div>
+                        <div id="final-score" class="text-3xl font-black text-amber-300">0</div>
+                    </div>
+                    <div>
+                        <div class="text-[11px] font-bold uppercase text-amber-200/70">Рекорд</div>
+                        <div id="final-high" class="text-3xl font-black text-emerald-300">0</div>
+                    </div>
+                </div>
+                <div id="new-record-tag" class="hidden mt-2.5 inline-block px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider">
+                    🏆 Новый рекорд!
+                </div>
+            </div>
+
+            <button id="play-btn" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:to-yellow-400 active:translate-y-0.5 text-slate-950 antique-font font-black text-xl sm:text-2xl border-b-4 border-amber-700 shadow-xl transition cursor-pointer">
+                ИГРАТЬ
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ЗВУКОВОЙ СИНТЕЗАТОР (Web Audio API)
+         */
+        class SoundFX {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+            }
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+            }
+            catchApple(combo = 1) {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const pitch = Math.min(combo * 35, 420);
+                [587.33 + pitch, 880 + pitch].forEach((freq, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + i * 0.045);
+                    gain.gain.setValueAtTime(0.15, now + i * 0.045);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.045 + 0.14);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + i * 0.045);
+                    osc.stop(now + i * 0.045 + 0.15);
+                });
+            }
+            catchAmbrosia() {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + i * 0.05);
+                    gain.gain.setValueAtTime(0.16, now + i * 0.05);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.22);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + i * 0.05);
+                    osc.stop(now + i * 0.05 + 0.23);
+                });
+            }
+            missOrZap() {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(190, now);
+                osc.frequency.exponentialRampToValueAtTime(55, now + 0.32);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.35);
+            }
+        }
+
+        const sfx = new SoundFX();
+
+        /**
+         * ИГРОВОЙ ДВИЖОК НА HTML5 CANVAS
+         */
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        const hudScore = document.getElementById('hud-score');
+        const hudCombo = document.getElementById('hud-combo');
+        const comboBadge = document.getElementById('combo-badge');
+        const hudHigh = document.getElementById('hud-high');
+        const feverBarWrap = document.getElementById('fever-bar-wrap');
+        const menuOverlay = document.getElementById('menu-overlay');
+        const menuTitle = document.getElementById('menu-title');
+        const menuSubtitle = document.getElementById('menu-subtitle');
+        const gameoverStats = document.getElementById('gameover-stats');
+        const finalScoreEl = document.getElementById('final-score');
+        const finalHighEl = document.getElementById('final-high');
+        const newRecordTag = document.getElementById('new-record-tag');
+        const playBtn = document.getElementById('play-btn');
+        const soundBtn = document.getElementById('sound-btn');
+        const soundIcon = document.getElementById('sound-icon');
+        const heartEls = [
+            document.getElementById('heart-0'),
+            document.getElementById('heart-1'),
+            document.getElementById('heart-2')
+        ];
+
+        let W = window.innerWidth;
+        let H = window.innerHeight;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        const game = {
+            running: false,
+            score: 0,
+            applesCaught: 0,
+            speedLevel: 1,
+            highScore: parseInt(localStorage.getItem('heraclesGardenHighScore') || '0', 10),
+            lives: 3,
+            combo: 0,
+            feverTimer: 0,
+            spawnTimer: 0.4,
+            shakeTime: 0,
+            time: 0,
+            selectedChar: localStorage.getItem('heraclesSelectedChar') || 'heracles',
+            heroImages: {
+                heracles: null,
+                monkey: null
+            },
+            customBgImg: null,
+            bgMonkeyImg: null,
+            bgMonkeys: [],
+            items: [],
+            particles: [],
+            popups: []
+        };
+
+        const player = {
+            x: W / 2,
+            targetX: W / 2,
+            vx: 0,
+            y: H - 55,
+            scale: 1.45,
+            facing: 1,
+            visualFacing: 1,
+            tilt: 0,
+            walkPhase: 0,
+            catchBounce: 0
+        };
+
+        const keys = { left: false, right: false };
+
+        hudHigh.textContent = game.highScore;
+
+        const charBtns = {
+            heracles: document.getElementById('char-btn-heracles'),
+            monkey: document.getElementById('char-btn-monkey')
+        };
+
+        function updateCharSelectionUI() {
+            Object.entries(charBtns).forEach(([key, btn]) => {
+                if (!btn) return;
+                if (key === game.selectedChar) {
+                    btn.className = 'char-select-btn flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-2xl bg-amber-400/20 border-2 border-amber-300 text-amber-200 shadow-lg transition cursor-pointer';
+                } else {
+                    btn.className = 'char-select-btn flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border-2 border-white/15 hover:border-amber-300/50 text-slate-300 transition cursor-pointer';
+                }
+            });
+        }
+
+        Object.entries(charBtns).forEach(([key, btn]) => {
+            if (!btn) return;
+            btn.addEventListener('click', () => {
+                game.selectedChar = key;
+                localStorage.setItem('heraclesSelectedChar', key);
+                updateCharSelectionUI();
+            });
+        });
+        updateCharSelectionUI();
+
+        function loadFirstAvailableImage(candidates, onSuccess) {
+            let resolved = false;
+            candidates.forEach((src) => {
+                const img = new Image();
+                img.fetchPriority = 'high';
+                img.decoding = 'async';
+                img.onload = () => {
+                    if (!resolved && img.naturalWidth > 0) {
+                        resolved = true;
+                        onSuccess(img);
+                    }
+                };
+                img.src = src;
+            });
+        }
+
+        // Параллельная предзагрузка спрайтов героев, фона и бегающих обезьянок из GitHub
+        loadFirstAvailableImage(
+            ['hero.png', 'hero.PNG', 'hero.webp', 'hero.jpg'],
+            (img) => {
+                game.heroImages.heracles = img;
+                const prev = document.getElementById('preview-heracles');
+                const fb = document.getElementById('fallback-heracles');
+                if (prev && fb) {
+                    prev.src = img.src;
+                    prev.classList.remove('hidden');
+                    fb.classList.add('hidden');
+                }
+            }
+        );
+
+        loadFirstAvailableImage(
+            ['heromonkey.png', 'heromonkey.PNG', 'heromonkey.webp', 'heromonkey.jpg'],
+            (img) => {
+                game.heroImages.monkey = img;
+                const prev = document.getElementById('preview-monkey');
+                const fb = document.getElementById('fallback-monkey');
+                if (prev && fb) {
+                    prev.src = img.src;
+                    prev.classList.remove('hidden');
+                    fb.classList.add('hidden');
+                }
+            }
+        );
+
+        loadFirstAvailableImage(
+            ['bg.jpg', 'bg.JPG', 'bg.png', 'bg.PNG', 'bg.webp'],
+            (img) => { game.customBgImg = img; }
+        );
+
+        loadFirstAvailableImage(
+            ['bgmonkey.png', 'bgmonkey.PNG', 'bgmonkey.webp', 'bgmonkey.jpg'],
+            (img) => { game.bgMonkeyImg = img; }
+        );
+
+        // Инициализация стайки обезьянок на дальних холмах (ровно в зоне полей вашего фона)
+        function initBgMonkeys() {
+            game.bgMonkeys = [
+                { nx: 0.28, ny: 0.61, dir: 1, speed: 0.045, scale: 0.34, phase: 0.2, state: 'run', timer: 2.8 },
+                { nx: 0.56, ny: 0.65, dir: -1, speed: 0.055, scale: 0.42, phase: 1.9, state: 'run', timer: 4.1 },
+                { nx: 0.72, ny: 0.69, dir: -1, speed: 0.065, scale: 0.50, phase: 3.4, state: 'scratch', timer: 1.8 },
+                { nx: 0.40, ny: 0.72, dir: 1, speed: 0.072, scale: 0.56, phase: 4.7, state: 'run', timer: 3.3 }
+            ];
+        }
+        initBgMonkeys();
+
+        function resizeCanvas() {
+            W = window.innerWidth;
+            H = window.innerHeight;
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = W * dpr;
+            canvas.height = H * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const baseScale = W < 540 ? 1.18 : 1.48;
+            player.scale = baseScale;
+            player.y = H - (W < 540 ? 44 : 56);
+            player.x = Math.max(60, Math.min(W - 60, player.x));
+            player.targetX = Math.max(60, Math.min(W - 60, player.targetX));
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        /**
+         * ОТРИСОВКА ФОНА САДА ГЕСПЕРИД И БЕГАЮЩИХ ОБЕЗЬЯНОК
+         */
+        function drawBackground() {
+            if (game.customBgImg && game.customBgImg.complete && game.customBgImg.naturalWidth > 0) {
+                const img = game.customBgImg;
+                const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+                const drawW = img.naturalWidth * scale;
+                const drawH = img.naturalHeight * scale;
+                const offsetX = (W - drawW) / 2;
+                const offsetY = (H - drawH) / 2;
+                ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+                drawBgMonkeys();
+                return;
+            }
+
+            // Закатное небо Олимпа
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+            skyGrad.addColorStop(0, '#1e1b4b');
+            skyGrad.addColorStop(0.45, '#4c1d95');
+            skyGrad.addColorStop(0.78, '#c2410c');
+            skyGrad.addColorStop(1, '#14532d');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, W, H);
+
+            // Солнце
+            const sunX = W * 0.5;
+            const sunY = H * 0.52;
+            const sunGlow = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, Math.max(W, H) * 0.45);
+            sunGlow.addColorStop(0, 'rgba(254, 240, 138, 0.85)');
+            sunGlow.addColorStop(0.35, 'rgba(251, 146, 60, 0.35)');
+            sunGlow.addColorStop(1, 'rgba(251, 146, 60, 0)');
+            ctx.fillStyle = sunGlow;
+            ctx.fillRect(0, 0, W, H);
+
+            // Гора Олимп на горизонте
+            ctx.fillStyle = '#312e81';
+            ctx.beginPath();
+            ctx.moveTo(W * 0.15, H * 0.72);
+            ctx.lineTo(W * 0.5, H * 0.38);
+            ctx.lineTo(W * 0.85, H * 0.72);
+            ctx.closePath();
+            ctx.fill();
+
+            // Дальние зеленые холмы
+            ctx.fillStyle = '#166534';
+            ctx.beginPath();
+            ctx.moveTo(0, H * 0.68);
+            ctx.quadraticCurveTo(W * 0.28, H * 0.58, W * 0.55, H * 0.67);
+            ctx.quadraticCurveTo(W * 0.82, H * 0.74, W, H * 0.64);
+            ctx.lineTo(W, H);
+            ctx.lineTo(0, H);
+            ctx.closePath();
+            ctx.fill();
+
+            // Луг на переднем плане
+            const grassGrad = ctx.createLinearGradient(0, H * 0.72, 0, H);
+            grassGrad.addColorStop(0, '#15803d');
+            grassGrad.addColorStop(1, '#052e16');
+            ctx.fillStyle = grassGrad;
+            ctx.fillRect(0, H * 0.72, W, H * 0.28);
+
+            // Стволы священных яблонь по краям
+            const trunkW = Math.max(36, W * 0.065);
+            ctx.fillStyle = '#3e2723';
+            ctx.fillRect(0, 0, trunkW, H);
+            ctx.fillRect(W - trunkW, 0, trunkW, H);
+
+            // Верхняя зеленая крона яблонь
+            ctx.fillStyle = '#14532d';
+            for (let x = 0; x <= W + 60; x += 65) {
+                ctx.beginPath();
+                ctx.arc(x, 12, 48 + Math.sin(x) * 8, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            drawBgMonkeys();
+        }
+
+        /**
+         * ОТРИСОВКА БЕГАЮЩИХ ОБЕЗЬЯНОК НА ДАЛЬНИХ ПОЛЯХ (РАБОТАЕТ И НА КАСТОМНОМ ФОНЕ)
+         */
+        function drawBgMonkeys() {
+            for (const m of game.bgMonkeys) {
+                const x = m.nx * W;
+                const y = m.ny * H;
+                const hop = m.state === 'run' ? Math.abs(Math.sin(m.phase)) * -6 * m.scale : 0;
+
+                ctx.save();
+                ctx.translate(x, y);
+
+                // Мягкая тень на траве холма
+                ctx.fillStyle = 'rgba(15, 23, 12, 0.28)';
+                ctx.beginPath();
+                ctx.ellipse(0, 2 * m.scale, 18 * m.scale, 4.5 * m.scale, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.translate(0, hop);
+                ctx.scale(m.dir * m.scale, m.scale);
+
+                // Если загружен свой спрайт bgmonkey.png — рисуем его с закатной дымкой
+                if (game.bgMonkeyImg && game.bgMonkeyImg.complete && game.bgMonkeyImg.naturalWidth > 0) {
+                    const targetH = 68;
+                    const ratio = (game.bgMonkeyImg.naturalWidth || 1) / (game.bgMonkeyImg.naturalHeight || 1);
+                    const drawW = targetH * ratio;
+                    ctx.globalAlpha = 0.88;
+                    ctx.drawImage(game.bgMonkeyImg, -drawW / 2, -targetH + 4, drawW, targetH);
+                    ctx.restore();
+                    continue;
+                }
+
+                // Векторная обезьянка в стиле референса (с хвостом и чесанием затылка при остановке)
+                const limbSwing = m.state === 'run' ? Math.sin(m.phase) * 9 : 0;
+                const tailWag = Math.sin(game.time * 5 + m.phase) * 5;
+
+                // Загнутый хвост
+                ctx.strokeStyle = '#5c4033';
+                ctx.lineWidth = 3.5;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(-10, -16);
+                ctx.bezierCurveTo(-28, -14, -30, -34 + tailWag, -18, -36 + tailWag);
+                ctx.stroke();
+
+                // Лапки (ноги)
+                ctx.strokeStyle = '#6b4c35';
+                ctx.lineWidth = 5.5;
+                ctx.beginPath();
+                ctx.moveTo(-5, -14);
+                ctx.lineTo(-9 - limbSwing * 0.6, 0);
+                ctx.moveTo(5, -14);
+                ctx.lineTo(9 + limbSwing * 0.6, 0);
+                ctx.stroke();
+
+                // Туловище
+                ctx.fillStyle = '#78553a';
+                ctx.strokeStyle = '#3e2723';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.ellipse(0, -22, 11, 14, 0.15, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Светлый животик
+                ctx.fillStyle = '#c49a76';
+                ctx.beginPath();
+                ctx.ellipse(3, -22, 6.5, 10, 0.15, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Передняя рука: либо машет на бегу, либо чешет затылок как на референсе
+                ctx.strokeStyle = '#78553a';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                if (m.state === 'scratch') {
+                    const scratch = Math.sin(game.time * 14) * 2.5;
+                    ctx.moveTo(-2, -30);
+                    ctx.lineTo(-13, -38);
+                    ctx.lineTo(-4 + scratch, -48);
+                } else {
+                    ctx.moveTo(2, -29);
+                    ctx.lineTo(12 - limbSwing * 0.7, -15);
+                }
+                ctx.stroke();
+
+                // Голова и мордочка
+                ctx.fillStyle = '#78553a';
+                ctx.beginPath();
+                ctx.arc(3, -41, 11, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Ушко
+                ctx.fillStyle = '#d7a886';
+                ctx.beginPath();
+                ctx.arc(-6, -41, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Светлая мордочка и глазки вверх
+                ctx.fillStyle = '#e0b494';
+                ctx.beginPath();
+                ctx.ellipse(8, -39, 6.5, 5.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#1e1b4b';
+                ctx.beginPath();
+                ctx.arc(8, -43, 1.8, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Тёплая закатная дымка для интеграции с фоном
+                ctx.fillStyle = 'rgba(253, 186, 116, 0.16)';
+                ctx.beginPath();
+                ctx.arc(2, -26, 22, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            }
+        }
+
+        /**
+         * ОТРИСОВКА ГЕРАКЛА ИЛИ ГЕРАКЛА-ОБЕЗЬЯНЫ С ГОРШКОМ
+         */
+        function drawHeracles() {
+            const s = player.scale;
+            const bobY = Math.abs(Math.sin(player.walkPhase)) * -5 - player.catchBounce * 8;
+
+            ctx.save();
+            ctx.translate(player.x, player.y);
+
+            // Тень под ногами
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+            ctx.beginPath();
+            ctx.ellipse(0, 8 * s, 46 * s, 11 * s, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.translate(0, bobY);
+            ctx.rotate(player.tilt);
+            ctx.scale(player.visualFacing * s, s);
+
+            const activeSprite = game.heroImages[game.selectedChar];
+            if (activeSprite && activeSprite.complete && activeSprite.naturalWidth > 0) {
+                const targetH = 148;
+                const aspect = (activeSprite.naturalWidth || 1) / (activeSprite.naturalHeight || 1);
+                const drawW = targetH * aspect;
+                ctx.drawImage(activeSprite, -drawW / 2, -targetH + 8, drawW, targetH);
+                ctx.restore();
+                return;
+            }
+
+            // Если выбрана «Геракл обезьяна», но PNG ещё качается — не рисуем обычного Геракла
+            if (game.selectedChar === 'monkey') {
+                ctx.fillStyle = '#78553a';
+                ctx.beginPath();
+                ctx.arc(0, -68, 28, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.font = '38px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('🐵', 0, -68);
+                ctx.restore();
+                return;
+            }
+
+            // Запасной векторный Геракл с античным горшком Медузы Горгоны
+            const legSwing = Math.sin(player.walkPhase) * 10;
+
+            // Ноги и сандалии
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 11;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-12, -42);
+            ctx.lineTo(-16 - legSwing, -4);
+            ctx.moveTo(10, -42);
+            ctx.lineTo(14 + legSwing, -4);
+            ctx.stroke();
+
+            // Белый хитон
+            ctx.fillStyle = '#f8fafc';
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-22, -96);
+            ctx.lineTo(20, -96);
+            ctx.lineTo(26, -36);
+            ctx.lineTo(-26, -36);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Золотой пояс
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(-23, -64, 46, 7);
+
+            // Голова и лавровый венок
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.arc(-2, -114, 17, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#451a03';
+            ctx.beginPath();
+            ctx.arc(-4, -118, 17, Math.PI * 0.85, Math.PI * 2.05);
+            ctx.fill();
+
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.arc(-2, -116, 18, Math.PI * 1.1, Math.PI * 1.9);
+            ctx.stroke();
+
+            // Черно-терракотовый горшок с Медузой Горгоной в руках
+            const potX = 28;
+            const potY = -74;
+
+            ctx.fillStyle = '#1e293b';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.ellipse(potX, potY + 12, 24, 21, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Терракотовая вставка
+            ctx.fillStyle = '#d97706';
+            ctx.beginPath();
+            ctx.ellipse(potX + 3, potY + 12, 14, 15, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Горлышко горшка
+            ctx.fillStyle = '#334155';
+            ctx.beginPath();
+            ctx.ellipse(potX, potY - 7, 23, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Золотые яблоки внутри горшка
+            if (game.score > 0) {
+                ctx.fillStyle = '#facc15';
+                ctx.beginPath();
+                ctx.arc(potX - 7, potY - 8, 6.5, 0, Math.PI * 2);
+                ctx.arc(potX + 7, potY - 8, 6.5, 0, Math.PI * 2);
+                ctx.arc(potX, potY - 11, 7, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Рука, обнимающая горшок
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 9;
+            ctx.beginPath();
+            ctx.moveTo(-4, -88);
+            ctx.quadraticCurveTo(10, -68, potX - 8, potY + 10);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        /**
+         * СПАВН И ОТРИСОВКА ПАДАЮЩИХ ПРЕДМЕТОВ
+         */
+        function spawnItem() {
+            const margin = Math.max(46, W * 0.1);
+            const x = margin + Math.random() * (W - margin * 2);
+            const roll = Math.random();
+            let type = 'apple';
+
+            if (roll < 0.14 + Math.min(game.speedLevel * 0.02, 0.14)) {
+                type = 'lightning';
+            } else if (roll < 0.22) {
+                type = 'ambrosia';
+            }
+
+            const speedBoost = 1 + (game.speedLevel - 1) * 0.24;
+            const baseVy = (210 + Math.random() * 85) * speedBoost;
+
+            game.items.push({
+                x,
+                y: 28,
+                vx: (Math.random() - 0.5) * 32,
+                vy: baseVy,
+                radius: type === 'lightning' ? 14 : 13,
+                rotation: Math.random() * Math.PI * 2,
+                rotSpeed: (Math.random() - 0.5) * 4,
+                type
+            });
+        }
+
+        function drawItem(item) {
+            ctx.save();
+            ctx.translate(item.x, item.y);
+            ctx.rotate(item.rotation);
+
+            if (item.type === 'apple') {
+                const grad = ctx.createRadialGradient(-4, -4, 2, 0, 0, item.radius);
+                grad.addColorStop(0, '#fef9c3');
+                grad.addColorStop(0.5, '#facc15');
+                grad.addColorStop(1, '#b45309');
+
+                ctx.fillStyle = grad;
+                ctx.strokeStyle = '#78350f';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.arc(0, 1, item.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Листик
+                ctx.fillStyle = '#22c55e';
+                ctx.beginPath();
+                ctx.ellipse(5, -item.radius - 1, 5, 2.5, -0.4, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (item.type === 'ambrosia') {
+                ctx.fillStyle = '#10b981';
+                ctx.strokeStyle = '#fef08a';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(0, 2, item.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fef9c3';
+                ctx.font = '900 11px Nunito, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('x2', 0, 2);
+            } else {
+                // Молния Зевса
+                ctx.fillStyle = '#facc15';
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(4, -15);
+                ctx.lineTo(-8, 1);
+                ctx.lineTo(0, 1);
+                ctx.lineTo(-4, 15);
+                ctx.lineTo(9, -2);
+                ctx.lineTo(1, -2);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            ctx.restore();
+        }
+
+        function spawnBurst(x, y, color, count = 10) {
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+                const spd = 70 + Math.random() * 140;
+                game.particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * spd,
+                    vy: Math.sin(angle) * spd - 40,
+                    life: 0.45 + Math.random() * 0.25,
+                    maxLife: 0.7,
+                    size: 3 + Math.random() * 4,
+                    color
+                });
+            }
+        }
+
+        function spawnPopup(x, y, text, color = '#fde047') {
+            game.popups.push({
+                x,
+                y,
+                text,
+                color,
+                life: 0.95
+            });
+        }
+
+        function updateHeartsUI() {
+            heartEls.forEach((el, idx) => {
+                if (idx < game.lives) {
+                    el.textContent = '❤️';
+                    el.classList.remove('opacity-30', 'scale-75');
+                } else {
+                    el.textContent = '🖤';
+                    el.classList.add('opacity-30', 'scale-75');
+                }
+            });
+        }
+
+        function updateScoreUI() {
+            hudScore.textContent = game.score;
+            if (game.combo >= 2) {
+                hudCombo.textContent = `x${game.combo}`;
+                comboBadge.classList.remove('opacity-0', 'scale-90');
+            } else {
+                comboBadge.classList.add('opacity-0', 'scale-90');
+            }
+        }
+
+        function startGame() {
+            sfx.init();
+            game.running = true;
+            game.score = 0;
+            game.applesCaught = 0;
+            game.speedLevel = 1;
+            game.lives = 3;
+            game.combo = 0;
+            game.feverTimer = 0;
+            game.spawnTimer = 0.35;
+            game.items = [];
+            game.particles = [];
+            game.popups = [];
+
+            player.x = W / 2;
+            player.targetX = W / 2;
+            player.vx = 0;
+
+            updateHeartsUI();
+            updateScoreUI();
+            feverBarWrap.classList.add('hidden');
+            feverBarWrap.classList.remove('flex');
+            menuOverlay.classList.add('hidden');
+        }
+
+        function endGame() {
+            game.running = false;
+            let isNewRecord = false;
+            if (game.score > game.highScore) {
+                game.highScore = game.score;
+                localStorage.setItem('heraclesGardenHighScore', String(game.highScore));
+                hudHigh.textContent = game.highScore;
+                isNewRecord = true;
+            }
+
+            menuTitle.textContent = 'ПОДВИГ ЗАВЕРШЁН!';
+            menuSubtitle.textContent = `Собрано золотых яблок: ${game.applesCaught}. Попробуешь побить рекорд?`;
+            finalScoreEl.textContent = game.score;
+            finalHighEl.textContent = game.highScore;
+            gameoverStats.classList.remove('hidden');
+
+            if (isNewRecord) {
+                newRecordTag.classList.remove('hidden');
+            } else {
+                newRecordTag.classList.add('hidden');
+            }
+
+            playBtn.textContent = 'ИГРАТЬ ЕЩЁ';
+            menuOverlay.classList.remove('hidden');
+        }
+
+        /**
+         * ГЛАВНЫЙ ЦИКЛ ОБНОВЛЕНИЯ ФИЗИКИ (60 FPS)
+         */
+        function update(dt) {
+            game.time += dt;
+
+            // Обновление анимации обезьянок на дальних холмах
+            for (const m of game.bgMonkeys) {
+                m.timer -= dt;
+                if (m.state === 'run') {
+                    m.nx += m.dir * m.speed * dt;
+                    m.phase += dt * 13;
+                    if (m.nx < 0.16) {
+                        m.nx = 0.16;
+                        m.dir = 1;
+                    } else if (m.nx > 0.84) {
+                        m.nx = 0.84;
+                        m.dir = -1;
+                    }
+                    if (m.timer <= 0) {
+                        m.state = 'scratch';
+                        m.timer = 1.4 + Math.random() * 1.4;
+                    }
+                } else {
+                    if (m.timer <= 0) {
+                        m.state = 'run';
+                        if (Math.random() < 0.5) m.dir *= -1;
+                        m.timer = 2.5 + Math.random() * 3.5;
+                    }
+                }
+            }
+
+            if (game.shakeTime > 0) {
+                game.shakeTime = Math.max(0, game.shakeTime - dt);
+            }
+
+            if (player.catchBounce > 0) {
+                player.catchBounce = Math.max(0, player.catchBounce - dt * 5);
+            }
+
+            // Плавное движение игрока без рывков
+            const keyboardSpeed = 680;
+            if (keys.left) player.targetX -= keyboardSpeed * dt;
+            if (keys.right) player.targetX += keyboardSpeed * dt;
+
+            const sideLimit = 54 * player.scale;
+            player.targetX = Math.max(sideLimit, Math.min(W - sideLimit, player.targetX));
+
+            const dx = player.targetX - player.x;
+            const desiredVx = Math.abs(dx) > 4 ? dx * 13 : 0;
+            player.vx += (desiredVx - player.vx) * Math.min(1, dt * 18);
+            player.x += player.vx * dt;
+
+            // Мертвая зона против резкого дергания при развороте
+            if (dx > 12) player.facing = 1;
+            else if (dx < -12) player.facing = -1;
+
+            player.visualFacing += (player.facing - player.visualFacing) * Math.min(1, dt * 16);
+            if (Math.abs(player.visualFacing) < 0.15) {
+                player.visualFacing = player.facing >= 0 ? 0.15 : -0.15;
+            }
+
+            const speedAbs = Math.abs(player.vx);
+            if (speedAbs > 18) {
+                player.walkPhase += dt * Math.min(18, speedAbs * 0.032);
+            } else {
+                player.walkPhase *= 0.85;
+            }
+            player.tilt = Math.max(-0.11, Math.min(0.11, player.vx * 0.00014));
+
+            if (!game.running) return;
+
+            // Таймер бонуса Амброзии
+            if (game.feverTimer > 0) {
+                game.feverTimer -= dt;
+                if (game.feverTimer <= 0) {
+                    game.feverTimer = 0;
+                    feverBarWrap.classList.add('hidden');
+                    feverBarWrap.classList.remove('flex');
+                }
+            }
+
+            // Спавн предметов с учетом текущего уровня скорости
+            game.spawnTimer -= dt;
+            if (game.spawnTimer <= 0) {
+                spawnItem();
+                const intervalFactor = Math.pow(0.86, game.speedLevel - 1);
+                game.spawnTimer = Math.max(0.28, (0.78 + Math.random() * 0.35) * intervalFactor);
+            }
+
+            // Хитбокс горшка / героя
+            const catchX = player.x + player.facing * 18 * player.scale;
+            const catchY = player.y - 76 * player.scale;
+            const catchRX = 48 * player.scale;
+            const catchRY = 34 * player.scale;
+
+            for (let i = game.items.length - 1; i >= 0; i--) {
+                const it = game.items[i];
+                it.x += it.vx * dt;
+                it.y += it.vy * dt;
+                it.rotation += it.rotSpeed * dt;
+
+                const hit = Math.abs(it.x - catchX) < (catchRX + it.radius) &&
+                            Math.abs(it.y - catchY) < (catchRY + it.radius);
+
+                if (hit) {
+                    if (it.type === 'apple') {
+                        game.applesCaught += 1;
+                        game.combo += 1;
+                        const mult = (game.feverTimer > 0 ? 2 : 1) * (game.combo >= 5 ? 2 : 1);
+                        const gained = 1 * mult;
+                        game.score += gained;
+                        player.catchBounce = 1;
+
+                        sfx.catchApple(game.combo);
+                        spawnBurst(it.x, it.y, '#facc15', 10);
+                        spawnPopup(it.x, it.y - 12, `+${gained}`, '#fde047');
+
+                        // Каждые 30 собранных яблок — ускорение!
+                        const newLevel = Math.floor(game.applesCaught / 30) + 1;
+                        if (newLevel > game.speedLevel) {
+                            game.speedLevel = newLevel;
+                            sfx.catchAmbrosia();
+                            spawnPopup(W / 2, H * 0.35, `⚡ СКОРОСТЬ x${game.speedLevel}!`, '#38bdf8');
+                        }
+                    } else if (it.type === 'ambrosia') {
+                        game.feverTimer = 7.0;
+                        feverBarWrap.classList.remove('hidden');
+                        feverBarWrap.classList.add('flex');
+                        if (game.lives < 3) {
+                            game.lives += 1;
+                            updateHeartsUI();
+                        }
+                        player.catchBounce = 1;
+                        sfx.catchAmbrosia();
+                        spawnBurst(it.x, it.y, '#34d399', 14);
+                        spawnPopup(it.x, it.y - 14, 'АМБРОЗИЯ x2! ❤️', '#6ee7b7');
+                    } else if (it.type === 'lightning') {
+                        game.lives -= 1;
+                        game.combo = 0;
+                        game.shakeTime = 0.28;
+                        updateHeartsUI();
+                        sfx.missOrZap();
+                        spawnBurst(it.x, it.y, '#ef4444', 14);
+                        spawnPopup(it.x, it.y - 14, '⚡ МОЛНИЯ!', '#f87171');
+                        if (game.lives <= 0) {
+                            game.items.splice(i, 1);
+                            updateScoreUI();
+                            endGame();
+                            return;
+                        }
+                    }
+
+                    updateScoreUI();
+                    game.items.splice(i, 1);
+                    continue;
+                }
+
+                // Пропуск предмета за нижнюю границу экрана
+                if (it.y > H + 24) {
+                    if (it.type === 'apple') {
+                        game.lives -= 1;
+                        game.combo = 0;
+                        game.shakeTime = 0.22;
+                        updateHeartsUI();
+                        updateScoreUI();
+                        sfx.missOrZap();
+                        spawnPopup(Math.max(50, Math.min(W - 50, it.x)), H - 30, 'УПУЩЕНО!', '#fda4af');
+                        if (game.lives <= 0) {
+                            game.items.splice(i, 1);
+                            endGame();
+                            return;
+                        }
+                    }
+                    game.items.splice(i, 1);
+                }
+            }
+
+            // Частицы и всплывающие тексты
+            for (let i = game.particles.length - 1; i >= 0; i--) {
+                const p = game.particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 320 * dt;
+                p.life -= dt;
+                if (p.life <= 0) game.particles.splice(i, 1);
+            }
+
+            for (let i = game.popups.length - 1; i >= 0; i--) {
+                const pop = game.popups[i];
+                pop.y -= 55 * dt;
+                pop.life -= dt;
+                if (pop.life <= 0) game.popups.splice(i, 1);
+            }
+        }
+
+        function render() {
+            ctx.save();
+            if (game.shakeTime > 0) {
+                const mag = game.shakeTime * 22;
+                ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+            }
+
+            drawBackground();
+            drawHeracles();
+
+            for (const it of game.items) {
+                drawItem(it);
+            }
+
+            for (const p of game.particles) {
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+
+            for (const pop of game.popups) {
+                ctx.save();
+                ctx.globalAlpha = Math.min(1, pop.life * 1.6);
+                ctx.font = '900 20px Nunito, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = '#0f172a';
+                ctx.strokeText(pop.text, pop.x, pop.y);
+                ctx.fillStyle = pop.color;
+                ctx.fillText(pop.text, pop.x, pop.y);
+                ctx.restore();
+            }
+
+            ctx.restore();
+        }
+
+        // Управление (касания, мышь, клавиатура)
+        function handlePointerMove(clientX) {
+            if (!game.running) return;
+            player.targetX = clientX;
+        }
+
+        canvas.addEventListener('pointerdown', (e) => handlePointerMove(e.clientX));
+        canvas.addEventListener('pointermove', (e) => {
+            if (e.buttons > 0 || e.pointerType === 'mouse') {
+                handlePointerMove(e.clientX);
+            }
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+        });
+
+        soundBtn.addEventListener('click', () => {
+            sfx.enabled = !sfx.enabled;
+            soundIcon.textContent = sfx.enabled ? '🔊' : '🔇';
+        });
+
+        playBtn.addEventListener('click', startGame);
+
+        let lastTime = performance.now();
+        function loop(now) {
+            const dt = Math.min((now - lastTime) / 1000, 0.05);
+            lastTime = now;
+            update(dt);
+            render();
+            requestAnimationFrame(loop);
+        }
+
+        window.onload = function () {
+            requestAnimationFrame(loop);
+        };
+    </script>
+</body>
+</html>
