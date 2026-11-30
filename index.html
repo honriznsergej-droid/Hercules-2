@@ -257,7 +257,7 @@
          * =========================================================================
          */
         const GOOGLE_SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbweR7iJaHcgD2My8FgyI2HFxrXDCMlbScyoi_x7K2Pnl_opf3EzVgxiQtyk9Oi7jJkA/exec';
-        const TELEGRAM_BOT_URL = '';
+        const TELEGRAM_BOT_USERNAME = '@HerculesApp_Bot';
 
         /**
          * ЗВУКОВОЙ СИНТЕЗАТОР (Web Audio API)
@@ -1740,10 +1740,8 @@
             finalHighEl.textContent = actualHigh;
             hudHigh.textContent = actualHigh;
 
-            const cleanPageUrl = `${window.location.origin}${window.location.pathname}`;
-            const targetUrl = (TELEGRAM_BOT_URL || '').trim() || cleanPageUrl;
-            const text = `🍎 Я собрал ${lastCaught} золотых яблок в игре «Геракл: Сад Гесперид»! Мой рекорд: ${actualHigh}. Попробуй побить!`;
-            const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(targetUrl)}&text=${encodeURIComponent(text)}`;
+            const text = `🍎 Я собрал ${lastCaught} золотых яблок в игре «Геракл: Сад Гесперид»! Мой рекорд: ${actualHigh}. Попробуй побить! ${TELEGRAM_BOT_USERNAME}`;
+            const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(TELEGRAM_BOT_USERNAME)}&text=${encodeURIComponent(text)}`;
 
             if (tgApp && typeof tgApp.openTelegramLink === 'function') {
                 tgApp.openTelegramLink(shareUrl);
