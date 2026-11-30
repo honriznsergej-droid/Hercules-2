@@ -7,6 +7,7 @@
     <link rel="preload" as="image" href="hero.png" fetchpriority="high">
     <link rel="preload" as="image" href="heromonkey.png" fetchpriority="high">
     <link rel="preload" as="image" href="bg.jpg" fetchpriority="high">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
     <style>
@@ -77,15 +78,15 @@
             <span id="heart-2" class="text-xl sm:text-2xl transition-transform duration-300">❤️</span>
         </div>
 
-        <!-- Правый блок: Рекорд и Звук -->
+        <!-- Правый блок: Рекорд, Рейтинг и Звук -->
         <div class="flex items-center gap-2 pointer-events-auto">
-            <div class="hidden sm:flex bg-slate-950/65 backdrop-blur-md border border-amber-300/40 rounded-2xl px-4 py-2.5 shadow-xl items-center gap-2">
-                <span class="text-xl">👑</span>
-                <div>
-                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-200/80">Рекорд</div>
-                    <div id="hud-high" class="text-xl font-black text-emerald-300 leading-none">0</div>
+            <button id="leaderboard-hud-btn" class="bg-slate-950/65 hover:bg-slate-900/80 backdrop-blur-md border border-amber-300/40 rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 shadow-xl flex items-center gap-2 transition active:scale-95 cursor-pointer">
+                <span class="text-xl">🏆</span>
+                <div class="text-left">
+                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-200/80">Топ</div>
+                    <div id="hud-high" class="text-base sm:text-xl font-black text-emerald-300 leading-none">0</div>
                 </div>
-            </div>
+            </button>
 
             <button id="sound-btn" class="bg-slate-950/65 hover:bg-slate-900/80 backdrop-blur-md border border-amber-300/40 rounded-2xl p-2.5 sm:p-3 text-xl sm:text-2xl shadow-xl transition active:scale-95 cursor-pointer">
                 <span id="sound-icon">🔊</span>
@@ -158,7 +159,7 @@
             </div>
 
             <!-- Выбор персонажа из GitHub (hero.png / heromonkey.png) -->
-            <div class="mb-5">
+            <div class="mb-4">
                 <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-200/80 mb-2">Выбери героя</div>
                 <div class="grid grid-cols-2 gap-2.5">
                     <button type="button" id="char-btn-heracles" data-char="heracles" class="char-select-btn flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-2xl bg-amber-400/20 border-2 border-amber-300 text-amber-200 shadow-lg transition cursor-pointer">
@@ -177,6 +178,20 @@
                         <span class="text-xs font-black tracking-wide">Геракл обезьяна</span>
                     </button>
                 </div>
+            </div>
+
+            <!-- Профиль игрока (автоматически из Telegram или ввод ника) -->
+            <div class="mb-4 bg-white/5 border border-amber-300/30 rounded-2xl p-2.5 flex items-center justify-between gap-2 text-left">
+                <div class="flex items-center gap-2 min-w-0 flex-1">
+                    <span id="tg-badge-icon" class="text-lg shrink-0">👤</span>
+                    <div class="min-w-0 flex-1">
+                        <div id="tg-status-label" class="text-[10px] font-extrabold uppercase tracking-wider text-amber-200/70">Игрок в рейтинге</div>
+                        <input id="player-name-input" type="text" maxlength="24" placeholder="Введи свой ник..." class="w-full bg-transparent text-xs sm:text-sm font-black text-amber-200 focus:outline-none border-b border-transparent focus:border-amber-400">
+                    </div>
+                </div>
+                <button type="button" id="open-leaderboard-btn" class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/50 text-amber-200 text-xs font-black transition cursor-pointer">
+                    🏆 Рейтинг
+                </button>
             </div>
 
             <!-- Блок результатов игры -->
@@ -202,7 +217,32 @@
         </div>
     </div>
 
-    <script>
+    <!-- Модальное окно глобального рейтинга игроков -->
+    <div id="leaderboard-modal" class="fixed inset-0 z-40 hidden bg-slate-950/75 backdrop-blur-md items-center justify-center p-4">
+        <div class="bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-950 border-2 border-amber-300/70 rounded-[2rem] p-5 sm:p-6 max-w-md w-full shadow-2xl flex flex-col max-h-[85vh]">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">🏆</span>
+                    <h2 class="antique-font text-xl sm:text-2xl font-black text-amber-300">РЕЙТИНГ ОЛИМПА</h2>
+                </div>
+                <button type="button" id="close-leaderboard-btn" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-amber-200 font-black flex items-center justify-center transition cursor-pointer">
+                    ✕
+                </button>
+            </div>
+            <p class="text-[11px] font-bold text-amber-100/75 mb-3">
+                Лучшие собиратели золотых яблок Гесперид (ник и рекорд)
+            </p>
+            <div id="leaderboard-list" class="flex-1 overflow-y-auto space-y-2 pr-1">
+                <div class="text-center text-xs font-bold text-amber-200/70 py-8">Загрузка таблицы рекордов...</div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
         /**
          * ЗВУКОВОЙ СИНТЕЗАТОР (Web Audio API)
          */
@@ -294,6 +334,14 @@
         const playBtn = document.getElementById('play-btn');
         const soundBtn = document.getElementById('sound-btn');
         const soundIcon = document.getElementById('sound-icon');
+        const leaderboardHudBtn = document.getElementById('leaderboard-hud-btn');
+        const openLeaderboardBtn = document.getElementById('open-leaderboard-btn');
+        const closeLeaderboardBtn = document.getElementById('close-leaderboard-btn');
+        const leaderboardModal = document.getElementById('leaderboard-modal');
+        const leaderboardList = document.getElementById('leaderboard-list');
+        const playerNameInput = document.getElementById('player-name-input');
+        const tgBadgeIcon = document.getElementById('tg-badge-icon');
+        const tgStatusLabel = document.getElementById('tg-status-label');
         const heartEls = [
             document.getElementById('heart-0'),
             document.getElementById('heart-1'),
@@ -315,7 +363,7 @@
             score: 0,
             applesCaught: 0,
             speedLevel: 1,
-            highScore: parseInt(localStorage.getItem('heraclesGardenHighScore') || '0', 10),
+            highScore: 0,
             lives: 3,
             combo: 0,
             feverTimer: 0,
@@ -341,7 +389,7 @@
             visualFacing: 1,
             walkCycle: 0,
             catchSquash: 0,
-            selectedChar: localStorage.getItem('heraclesSelectedChar') || 'heracles',
+            selectedChar: 'heracles',
             sprites: {
                 heracles: null,
                 monkey: null
@@ -349,14 +397,191 @@
             customImg: null
         };
 
-        const keys = {
-            left: false,
-            right: false
+        /**
+         * ИНТЕГРАЦИЯ TELEGRAM WEBAPP И ОБЛАЧНОГО РЕЙТИНГА
+         */
+        const tgApp = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+        if (tgApp) {
+            try {
+                tgApp.ready();
+                tgApp.expand();
+            } catch (e) {}
+        }
+
+        const tgUser = tgApp && tgApp.initDataUnsafe ? tgApp.initDataUnsafe.user : null;
+        const playerProfile = {
+            id: tgUser && tgUser.id ? `tg_${tgUser.id}` : null,
+            name: 'Герой Олимпа',
+            username: tgUser && tgUser.username ? `@${tgUser.username}` : '',
+            isTelegram: Boolean(tgUser)
         };
+
+        if (tgUser) {
+            const fullName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ').trim();
+            playerProfile.name = tgUser.username ? `@${tgUser.username}` : (fullName || `Игрок #${tgUser.id}`);
+            playerNameInput.value = playerProfile.name;
+            playerNameInput.readOnly = true;
+            tgBadgeIcon.textContent = '✈️';
+            tgStatusLabel.textContent = 'Telegram профиль';
+        } else {
+            playerNameInput.value = playerProfile.name;
+            playerNameInput.addEventListener('input', () => {
+                const clean = playerNameInput.value.trim();
+                playerProfile.name = clean || 'Герой Олимпа';
+            });
+        }
+
+        let db = null;
+        let currentAuthUser = null;
+        let leaderboardEntries = [];
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'heracles-hesperides';
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function renderLeaderboard() {
+            const sorted = [...leaderboardEntries].sort((a, b) => (b.apples || 0) - (a.apples || 0));
+            const myDocId = playerProfile.id || (currentAuthUser ? currentAuthUser.uid : 'local');
+
+            if (sorted.length === 0) {
+                leaderboardList.innerHTML = '<div class="text-center text-xs font-bold text-amber-200/70 py-8">Пока нет рекордов. Стань первым героем!</div>';
+                return;
+            }
+
+            leaderboardList.innerHTML = sorted.slice(0, 50).map((entry, idx) => {
+                const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                const isMe = entry.id === myDocId;
+                const heroIcon = entry.hero === 'monkey' ? '🐵' : '🏛️';
+                const tgMark = entry.isTelegram ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">TG</span>' : '';
+
+                return `
+                    <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl border ${isMe ? 'bg-amber-400/20 border-amber-300' : 'bg-white/5 border-white/10'}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-7 text-center font-black text-sm ${idx < 3 ? 'text-amber-300' : 'text-slate-400'}">${medal}</span>
+                            <span class="text-base shrink-0">${heroIcon}</span>
+                            <div class="truncate">
+                                <div class="text-xs sm:text-sm font-black text-white truncate flex items-center gap-1.5">
+                                    <span>${escapeHtml(entry.name || 'Герой')}</span>
+                                    ${tgMark}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0 bg-slate-950/60 px-2.5 py-1 rounded-xl border border-amber-400/30">
+                            <span class="text-xs">🍎</span>
+                            <span class="text-sm font-black text-amber-300">${Number(entry.apples || 0)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function savePlayerRecord(applesCount, scoreCount) {
+            const safeApples = Math.max(Number(applesCount || 0), game.highScore);
+            game.highScore = safeApples;
+            hudHigh.textContent = game.highScore;
+
+            const docId = playerProfile.id || (currentAuthUser ? currentAuthUser.uid : null);
+            const displayName = (playerNameInput.value.trim() || playerProfile.name || 'Герой Олимпа').slice(0, 24);
+
+            // Обновляем локальный список сразу для мгновенного отклика
+            const existingIdx = leaderboardEntries.findIndex(item => item.id === (docId || 'local'));
+            const updatedRecord = {
+                id: docId || 'local',
+                name: displayName,
+                apples: safeApples,
+                score: Number(scoreCount || 0),
+                hero: player.selectedChar,
+                isTelegram: playerProfile.isTelegram,
+                updatedAt: Date.now()
+            };
+            if (existingIdx >= 0) {
+                if (safeApples >= (leaderboardEntries[existingIdx].apples || 0)) {
+                    leaderboardEntries[existingIdx] = updatedRecord;
+                }
+            } else {
+                leaderboardEntries.push(updatedRecord);
+            }
+            renderLeaderboard();
+
+            if (!db || !currentAuthUser || !docId) return;
+            try {
+                const recordRef = doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', docId);
+                await setDoc(recordRef, updatedRecord, { merge: true });
+            } catch (err) {
+                console.error('Ошибка сохранения рекорда:', err);
+            }
+        }
+
+        async function initCloudLeaderboard() {
+            try {
+                if (typeof __firebase_config === 'undefined') return;
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentAuthUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentAuthUser = cred.user;
+                }
+
+                if (!currentAuthUser) return;
+                if (!playerProfile.id) {
+                    playerProfile.id = currentAuthUser.uid;
+                }
+
+                const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
+                onSnapshot(colRef, (snapshot) => {
+                    const items = [];
+                    snapshot.forEach((docSnap) => {
+                        items.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+                    leaderboardEntries = items;
+
+                    const myEntry = items.find(item => item.id === playerProfile.id);
+                    if (myEntry && Number(myEntry.apples || 0) > game.highScore) {
+                        game.highScore = Number(myEntry.apples || 0);
+                        hudHigh.textContent = game.highScore;
+                    }
+                    renderLeaderboard();
+                }, (error) => {
+                    console.error('Ошибка чтения рейтинга:', error);
+                });
+            } catch (err) {
+                console.error('Ошибка инициализации облачного рейтинга:', err);
+            }
+        }
+
+        initCloudLeaderboard();
+
+        function openLeaderboard() {
+            renderLeaderboard();
+            leaderboardModal.classList.remove('hidden');
+            leaderboardModal.classList.add('flex');
+        }
+
+        function closeLeaderboard() {
+            leaderboardModal.classList.add('hidden');
+            leaderboardModal.classList.remove('flex');
+        }
+
+        leaderboardHudBtn.addEventListener('click', openLeaderboard);
+        openLeaderboardBtn.addEventListener('click', openLeaderboard);
+        closeLeaderboardBtn.addEventListener('click', closeLeaderboard);
+        leaderboardModal.addEventListener('click', (e) => {
+            if (e.target === leaderboardModal) closeLeaderboard();
+        });
 
         function applySelectedCharacter(charKey) {
             player.selectedChar = charKey;
-            localStorage.setItem('heraclesSelectedChar', charKey);
             player.customImg = player.sprites[charKey] || null;
 
             charButtons.forEach((btn) => {
@@ -1065,10 +1290,9 @@
          * ОБНОВЛЕНИЕ HUD И СЕРДЕЦ
          */
         function syncHUD() {
-            hudScore.textContent = game.score;
-            if (game.score > game.highScore) {
-                game.highScore = game.score;
-                localStorage.setItem('heraclesGardenHighScore', String(game.highScore));
+            hudScore.textContent = game.applesCaught;
+            if (game.applesCaught > game.highScore) {
+                game.highScore = game.applesCaught;
                 hudHigh.textContent = game.highScore;
             }
 
@@ -1141,13 +1365,16 @@
             sfx.missOrZap();
 
             const prevHigh = parseInt(menuOverlay.dataset.prevHigh || '0', 10);
+            const caught = game.applesCaught;
+            savePlayerRecord(caught, game.score);
+
             menuTitle.textContent = 'ИГРА ОКОНЧЕНА';
             menuSubtitle.textContent = 'Сад Гесперид ждёт нового испытания!';
-            finalScoreEl.textContent = game.score;
+            finalScoreEl.textContent = caught;
             finalHighEl.textContent = game.highScore;
 
             gameoverStats.classList.remove('hidden');
-            if (game.score > 0 && game.score > prevHigh) {
+            if (caught > 0 && caught > prevHigh) {
                 newRecordTag.classList.remove('hidden');
             } else {
                 newRecordTag.classList.add('hidden');
