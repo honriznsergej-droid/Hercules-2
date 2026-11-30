@@ -384,7 +384,7 @@
             score: 0,
             applesCaught: 0,
             speedLevel: 1,
-            highScore: parseInt(localStorage.getItem('heraclesGardenHighScore') || '0', 10),
+            highScore: 0,
             lives: 3,
             combo: 0,
             spawnTimer: 0.4,
@@ -429,13 +429,10 @@
         const fallbackMonkey = document.getElementById('fallback-monkey');
 
         let leaderboardEntries = [];
-        const STORAGE_KEY = 'heracles_leaderboard_v4';
-        const MY_PROFILE_KEY = 'heracles_my_profile_v4';
-        const HIGH_SCORE_KEY = 'heraclesGardenHighScore_v4';
 
         const tgUser = tgApp && tgApp.initDataUnsafe ? tgApp.initDataUnsafe.user : null;
         const playerProfile = {
-            id: tgUser && tgUser.id ? `tg_${tgUser.id}` : null,
+            id: tgUser && tgUser.id ? `tg_${tgUser.id}` : `web_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
             name: 'Герой Олимпа',
             username: tgUser && tgUser.username ? `@${tgUser.username}` : '',
             isTelegram: Boolean(tgUser)
@@ -456,61 +453,23 @@
             });
         }
 
-        function loadLocalFallback() {
-            try {
-                // Очищаем устаревшие ключи от предыдущих версий
-                localStorage.removeItem('heraclesGardenHighScore');
-                localStorage.removeItem('heracles_leaderboard_v3');
-                localStorage.removeItem('heracles_my_profile_v3');
-
-                const savedHigh = parseInt(localStorage.getItem(HIGH_SCORE_KEY) || '0', 10);
-                game.highScore = Number.isFinite(savedHigh) ? savedHigh : 0;
-
-                const rawList = localStorage.getItem(STORAGE_KEY);
-                if (rawList) {
-                    const parsed = JSON.parse(rawList);
-                    if (Array.isArray(parsed)) leaderboardEntries = parsed;
-                }
-                const rawMe = localStorage.getItem(MY_PROFILE_KEY);
-                if (rawMe) {
-                    const me = JSON.parse(rawMe);
-                    if (!playerProfile.id && me.id) playerProfile.id = me.id;
-                    if (!playerProfile.isTelegram && me.name) {
-                        playerProfile.name = me.name;
-                        playerNameInput.value = me.name;
-                    }
-                    if (Number(me.apples || 0) > game.highScore) {
-                        game.highScore = Number(me.apples || 0);
-                    }
-                }
-                hudHigh.textContent = game.highScore;
-            } catch (e) {}
-            if (!playerProfile.id) {
-                playerProfile.id = `web_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-            }
-        }
-
-        function saveLocalFallback() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(leaderboardEntries));
-                localStorage.setItem(MY_PROFILE_KEY, JSON.stringify({
-                    id: playerProfile.id,
-                    name: playerProfile.name,
-                    apples: game.highScore
-                }));
-                localStorage.setItem(HIGH_SCORE_KEY, String(game.highScore));
-            } catch (e) {}
-        }
-
-        loadLocalFallback();
+        // Очищаем устаревший локальный кэш рейтинга — приоритет только у Google Таблицы
+        try {
+            localStorage.removeItem('heraclesGardenHighScore');
+            localStorage.removeItem('heraclesGardenHighScore_v4');
+            localStorage.removeItem('heracles_leaderboard_v3');
+            localStorage.removeItem('heracles_leaderboard_v4');
+            localStorage.removeItem('heracles_my_profile_v3');
+            localStorage.removeItem('heracles_my_profile_v4');
+        } catch (e) {}
 
         function syncMyRecordFromLeaderboard() {
             const myEntry = leaderboardEntries.find((item) => item.id === playerProfile.id);
             const tableBest = myEntry ? Number(myEntry.apples || 0) : 0;
+            // Приоритет у Google Таблицы: если там строка удалена или изменена, берём значение из таблицы
             game.highScore = tableBest;
             hudHigh.textContent = game.highScore;
             if (finalHighEl) finalHighEl.textContent = game.highScore;
-            saveLocalFallback();
         }
 
         function replaceLeaderboardFromSheet(incomingRecords) {
@@ -627,13 +586,15 @@
         async function fetchGoogleSheetLeaderboard() {
             const url = (GOOGLE_SHEET_API_URL || '').trim();
             if (!url) {
-                leaderboardSyncStatus.textContent = '● Локальный режим';
-                leaderboardSyncStatus.className = 'text-[10px] font-extrabold tracking-wide text-amber-300/80 mb-2';
+                leaderboardEntries = [];
+                syncMyRecordFromLeaderboard();
+                leaderboardSyncStatus.textContent = '● Ссылка на Google Таблицу не указана';
+                leaderboardSyncStatus.className = 'text-[10px] font-extrabold tracking-wide text-rose-300 mb-2';
                 renderLeaderboard();
                 return false;
             }
 
-            leaderboardSyncStatus.textContent = '● Синхронизация с Google Таблицей...';
+            leaderboardSyncStatus.textContent = '● Загрузка данных из Google Таблицы...';
             leaderboardSyncStatus.className = 'text-[10px] font-extrabold tracking-wide text-sky-300 mb-2';
 
             try {
@@ -650,13 +611,15 @@
 
                 if (data && Array.isArray(data.records)) {
                     replaceLeaderboardFromSheet(data.records);
-                    leaderboardSyncStatus.textContent = '● Общий рейтинг Google Таблицы активен';
+                    leaderboardSyncStatus.textContent = '● Рейтинг загружен из Google Таблицы';
                     leaderboardSyncStatus.className = 'text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 mb-2';
                     renderLeaderboard();
                     return true;
                 }
             } catch (err) {
-                leaderboardSyncStatus.textContent = '● Проверьте доступ «Все» в Apps Script (показан кэш)';
+                leaderboardEntries = [];
+                syncMyRecordFromLeaderboard();
+                leaderboardSyncStatus.textContent = '● Не удалось получить данные из Google Таблицы';
                 leaderboardSyncStatus.className = 'text-[10px] font-extrabold tracking-wide text-rose-300 mb-2';
             }
             renderLeaderboard();
@@ -664,14 +627,13 @@
         }
 
         async function savePlayerRecord(applesCount) {
-            const safeApples = Math.max(Number(applesCount || 0), game.highScore);
-            game.highScore = safeApples;
-            hudHigh.textContent = game.highScore;
-
             const docId = playerProfile.id;
             const displayName = (playerNameInput.value.trim() || playerProfile.name || 'Герой Олимпа').slice(0, 24);
             playerProfile.name = displayName;
 
+            if (!GOOGLE_SHEET_API_URL) return;
+
+            const safeApples = Math.max(Number(applesCount || 0), game.highScore);
             const updatedRecord = {
                 id: docId,
                 name: displayName,
@@ -680,54 +642,49 @@
                 isTelegram: playerProfile.isTelegram
             };
 
-            upsertLocalRecord(updatedRecord);
-            renderLeaderboard();
+            const params = new URLSearchParams({
+                action: 'save',
+                id: updatedRecord.id,
+                name: updatedRecord.name,
+                apples: String(updatedRecord.apples),
+                hero: updatedRecord.hero,
+                isTelegram: String(updatedRecord.isTelegram)
+            });
 
-            if (GOOGLE_SHEET_API_URL) {
-                const params = new URLSearchParams({
-                    action: 'save',
-                    id: updatedRecord.id,
-                    name: updatedRecord.name,
-                    apples: String(updatedRecord.apples),
-                    hero: updatedRecord.hero,
-                    isTelegram: String(updatedRecord.isTelegram)
+            try {
+                const res = await fetch(GOOGLE_SHEET_API_URL, {
+                    method: 'POST',
+                    redirect: 'follow',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(updatedRecord)
                 });
-
+                const data = await res.json();
+                if (data && Array.isArray(data.records)) {
+                    replaceLeaderboardFromSheet(data.records);
+                    renderLeaderboard();
+                    return;
+                }
+            } catch (err) {
                 try {
-                    const res = await fetch(GOOGLE_SHEET_API_URL, {
+                    await fetch(GOOGLE_SHEET_API_URL, {
                         method: 'POST',
-                        redirect: 'follow',
+                        mode: 'no-cors',
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                         body: JSON.stringify(updatedRecord)
                     });
-                    const data = await res.json();
+                } catch (e) {}
+
+                try {
+                    const data = await loadViaJsonp(`${GOOGLE_SHEET_API_URL}?${params.toString()}`);
                     if (data && Array.isArray(data.records)) {
                         replaceLeaderboardFromSheet(data.records);
                         renderLeaderboard();
                         return;
                     }
-                } catch (err) {
-                    try {
-                        await fetch(GOOGLE_SHEET_API_URL, {
-                            method: 'POST',
-                            mode: 'no-cors',
-                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                            body: JSON.stringify(updatedRecord)
-                        });
-                    } catch (e) {}
-
-                    try {
-                        const data = await loadViaJsonp(`${GOOGLE_SHEET_API_URL}?${params.toString()}`);
-                        if (data && Array.isArray(data.records)) {
-                            replaceLeaderboardFromSheet(data.records);
-                            renderLeaderboard();
-                            return;
-                        }
-                    } catch (e) {}
-
-                    setTimeout(fetchGoogleSheetLeaderboard, 1200);
-                }
+                } catch (e) {}
             }
+
+            await fetchGoogleSheetLeaderboard();
         }
 
         function applySelectedCharacter(charKey) {
@@ -1769,7 +1726,6 @@
             if (finalScoreEl) finalScoreEl.textContent = '0';
             const idx = leaderboardEntries.findIndex((item) => item.id === playerProfile.id);
             if (idx >= 0) leaderboardEntries[idx].apples = 0;
-            saveLocalFallback();
             renderLeaderboard();
         });
 
