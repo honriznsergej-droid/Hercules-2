@@ -250,7 +250,7 @@
          * ССЫЛКА НА GOOGLE APPS SCRIPT (ваша подключенная Google Таблица)
          * =========================================================================
          */
-        const GOOGLE_SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbwTL7bxZUC1ONTKriTTgkTkYC0qFj8wzki5D4-8Y_BXZRZaBIr1ePIUjoclG0nnL_-o/exec';
+        const GOOGLE_SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbweR7iJaHcgD2My8FgyI2HFxrXDCMlbScyoi_x7K2Pnl_opf3EzVgxiQtyk9Oi7jJkA/exec';
 
         /**
          * ЗВУКОВОЙ СИНТЕЗАТОР (Web Audio API)
@@ -504,12 +504,7 @@
                     });
                 }
             });
-            leaderboardEntries = Array.from(byId.values());
-            const myEntry = leaderboardEntries.find(item => item.id === playerProfile.id);
-            if (myEntry && Number(myEntry.apples || 0) > game.highScore) {
-                game.highScore = Number(myEntry.apples || 0);
-                hudHigh.textContent = game.highScore;
-            }
+            leaderboardEntries = Array.from(byId.values()).sort((a, b) => b.apples - a.apples);
         }
 
         function escapeHtml(str) {
@@ -521,39 +516,70 @@
         }
 
         function renderLeaderboard() {
-            const sorted = [...leaderboardEntries].sort((a, b) => (b.apples || 0) - (a.apples || 0));
-            const myDocId = playerProfile.id;
-
-            if (sorted.length === 0) {
-                leaderboardList.innerHTML = '<div class="text-center text-xs font-bold text-amber-200/70 py-8">Пока нет рекордов. Стань первым героем!</div>';
+            if (!leaderboardList) return;
+            if (!leaderboardEntries.length) {
+                leaderboardList.innerHTML = '<div class="text-center text-xs font-bold text-amber-200/70 py-8">Пока нет рекордов. Стань первым героем Олимпа!</div>';
                 return;
             }
 
-            leaderboardList.innerHTML = sorted.slice(0, 50).map((entry, idx) => {
-                const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
-                const isMe = entry.id === myDocId;
+            leaderboardList.innerHTML = leaderboardEntries.slice(0, 50).map((entry, idx) => {
+                const isMe = entry.id === playerProfile.id;
+                const rankBadge = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
                 const heroIcon = entry.hero === 'monkey' ? '🐵' : '🏛️';
-                const tgMark = entry.isTelegram ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">TG</span>' : '';
+                const tgMark = entry.isTelegram ? '<span class="text-sky-300 text-[10px] ml-1">✈️</span>' : '';
+                const rowStyle = isMe
+                    ? 'bg-amber-400/20 border-amber-300 shadow-md'
+                    : 'bg-white/5 border-white/10';
 
                 return `
-                    <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl border ${isMe ? 'bg-amber-400/20 border-amber-300' : 'bg-white/5 border-white/10'}">
+                    <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl border ${rowStyle}">
                         <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="w-7 text-center font-black text-sm ${idx < 3 ? 'text-amber-300' : 'text-slate-400'}">${medal}</span>
+                            <span class="w-7 text-center font-black text-sm text-amber-300 shrink-0">${rankBadge}</span>
                             <span class="text-base shrink-0">${heroIcon}</span>
-                            <div class="truncate">
-                                <div class="text-xs sm:text-sm font-black text-white truncate flex items-center gap-1.5">
-                                    <span>${escapeHtml(entry.name || 'Герой')}</span>
-                                    ${tgMark}
+                            <div class="min-w-0">
+                                <div class="text-xs sm:text-sm font-black text-white truncate">
+                                    ${escapeHtml(entry.name)}${tgMark}${isMe ? ' <span class="text-[10px] text-amber-300">(Вы)</span>' : ''}
                                 </div>
                             </div>
                         </div>
-                        <div class="flex items-center gap-1.5 shrink-0 bg-slate-950/60 px-2.5 py-1 rounded-xl border border-amber-400/30">
+                        <div class="flex items-center gap-1 shrink-0 bg-slate-950/60 px-2.5 py-1 rounded-xl border border-amber-300/30">
                             <span class="text-xs">🍎</span>
-                            <span class="text-sm font-black text-amber-300">${Number(entry.apples || 0)}</span>
+                            <span class="text-xs sm:text-sm font-black text-amber-300">${Number(entry.apples) || 0}</span>
                         </div>
                     </div>
                 `;
             }).join('');
+        }
+
+        function loadViaJsonp(urlWithParams) {
+            return new Promise((resolve, reject) => {
+                const cbName = `gsheet_cb_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+                const script = document.createElement('script');
+                const timer = setTimeout(() => {
+                    cleanup();
+                    reject(new Error('JSONP timeout'));
+                }, 7000);
+
+                function cleanup() {
+                    clearTimeout(timer);
+                    delete window[cbName];
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                }
+
+                window[cbName] = (data) => {
+                    cleanup();
+                    resolve(data);
+                };
+
+                script.onerror = () => {
+                    cleanup();
+                    reject(new Error('JSONP script error'));
+                };
+
+                const sep = urlWithParams.includes('?') ? '&' : '?';
+                script.src = `${urlWithParams}${sep}callback=${cbName}&t=${Date.now()}`;
+                document.head.appendChild(script);
+            });
         }
 
         async function fetchGoogleSheetLeaderboard() {
@@ -569,11 +595,17 @@
             leaderboardSyncStatus.className = 'text-[10px] font-extrabold tracking-wide text-sky-300 mb-2';
 
             try {
-                const res = await fetch(`${url}?t=${Date.now()}`, {
-                    method: 'GET',
-                    redirect: 'follow'
-                });
-                const data = await res.json();
+                let data = null;
+                try {
+                    const res = await fetch(`${url}?t=${Date.now()}`, {
+                        method: 'GET',
+                        redirect: 'follow'
+                    });
+                    data = await res.json();
+                } catch (fetchErr) {
+                    data = await loadViaJsonp(url);
+                }
+
                 if (data && Array.isArray(data.records)) {
                     mergeLeaderboardRecords(data.records);
                     saveLocalFallback();
@@ -583,7 +615,7 @@
                     return true;
                 }
             } catch (err) {
-                leaderboardSyncStatus.textContent = '● Ошибка связи с таблицей (показан кэш)';
+                leaderboardSyncStatus.textContent = '● Проверьте доступ «Все» в Apps Script (показан кэш)';
                 leaderboardSyncStatus.className = 'text-[10px] font-extrabold tracking-wide text-rose-300 mb-2';
             }
             renderLeaderboard();
@@ -612,6 +644,15 @@
             renderLeaderboard();
 
             if (GOOGLE_SHEET_API_URL) {
+                const params = new URLSearchParams({
+                    action: 'save',
+                    id: updatedRecord.id,
+                    name: updatedRecord.name,
+                    apples: String(updatedRecord.apples),
+                    hero: updatedRecord.hero,
+                    isTelegram: String(updatedRecord.isTelegram)
+                });
+
                 try {
                     const res = await fetch(GOOGLE_SHEET_API_URL, {
                         method: 'POST',
@@ -624,9 +665,9 @@
                         mergeLeaderboardRecords(data.records);
                         saveLocalFallback();
                         renderLeaderboard();
+                        return;
                     }
                 } catch (err) {
-                    // Резервная отправка при CORS-ограничении редиректа Google Apps Script (в т.ч. в blob-превью)
                     try {
                         await fetch(GOOGLE_SHEET_API_URL, {
                             method: 'POST',
@@ -634,10 +675,19 @@
                             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                             body: JSON.stringify(updatedRecord)
                         });
-                        setTimeout(fetchGoogleSheetLeaderboard, 1200);
-                    } catch (fallbackErr) {
-                        // Игнорируем сетевой сбой в офлайн-режиме; рекорд уже сохранён локально
-                    }
+                    } catch (e) {}
+
+                    try {
+                        const data = await loadViaJsonp(`${GOOGLE_SHEET_API_URL}?${params.toString()}`);
+                        if (data && Array.isArray(data.records)) {
+                            mergeLeaderboardRecords(data.records);
+                            saveLocalFallback();
+                            renderLeaderboard();
+                            return;
+                        }
+                    } catch (e) {}
+
+                    setTimeout(fetchGoogleSheetLeaderboard, 1200);
                 }
             }
         }
