@@ -1659,17 +1659,32 @@
 
         function handlePointerMove(clientX) {
             if (!game.running) return;
-            player.targetX = clientX;
+            player.targetX = Math.max(85, Math.min(W - 85, clientX));
         }
 
-        window.addEventListener('pointerdown', (e) => {
-            if (e.target.closest('button') || e.target.closest('#menu-overlay') || e.target.closest('#leaderboard-modal')) return;
-            handlePointerMove(e.clientX);
+        canvas.addEventListener('pointerdown', (e) => {
+            if (game.running) {
+                handlePointerMove(e.clientX);
+            }
         });
 
-        window.addEventListener('pointermove', (e) => {
-            handlePointerMove(e.clientX);
+        canvas.addEventListener('pointermove', (e) => {
+            if (e.buttons > 0 || e.pointerType === 'mouse') {
+                handlePointerMove(e.clientX);
+            }
         });
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches && e.touches[0]) {
+                handlePointerMove(e.touches[0].clientX);
+            }
+        }, { passive: true });
+
+        canvas.addEventListener('touchmove', (e) => {
+            if (e.touches && e.touches[0]) {
+                handlePointerMove(e.touches[0].clientX);
+            }
+        }, { passive: true });
 
         window.addEventListener('keydown', (e) => {
             if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A' || e.key === 'ф' || e.key === 'Ф') {
@@ -1729,9 +1744,8 @@
             renderLeaderboard();
         });
 
-        shareTgBtn.addEventListener('click', async () => {
+        shareTgBtn.addEventListener('click', () => {
             const lastCaught = Number(game.applesCaught) || 0;
-            await fetchGoogleSheetLeaderboard();
             const myEntry = leaderboardEntries.find((item) => item.id === playerProfile.id);
             const tableHigh = myEntry ? Number(myEntry.apples || 0) : game.highScore;
             const actualHigh = Math.max(lastCaught, tableHigh);
@@ -1740,13 +1754,14 @@
             finalHighEl.textContent = actualHigh;
             hudHigh.textContent = actualHigh;
 
-            const text = `🍎 Я собрал ${lastCaught} золотых яблок в игре «Геракл: Сад Гесперид»! Мой рекорд: ${actualHigh}. Попробуй побить! ${TELEGRAM_BOT_USERNAME}`;
-            const shareUrl = `https://t.me/share/url?url=&text=${encodeURIComponent(text)}`;
+            const botHandle = TELEGRAM_BOT_USERNAME.replace(/^@/, '');
+            const text = `🍎 Я собрал ${lastCaught} золотых яблок в игре «Геракл: Сад Гесперид»! Мой рекорд: ${actualHigh}. Попробуй побить!`;
+            const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(`https://t.me/${botHandle}`)}&text=${encodeURIComponent(text)}`;
 
             if (tgApp && typeof tgApp.openTelegramLink === 'function') {
                 tgApp.openTelegramLink(shareUrl);
             } else {
-                window.open(shareUrl, '_blank');
+                window.open(shareUrl, '_blank', 'noopener,noreferrer');
             }
         });
 
