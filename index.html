@@ -183,9 +183,14 @@
                         <input id="player-name-input" type="text" maxlength="24" placeholder="Введи свой ник..." class="w-full bg-transparent text-xs sm:text-sm font-black text-amber-200 focus:outline-none border-b border-transparent focus:border-amber-400">
                     </div>
                 </div>
-                <button type="button" id="open-leaderboard-btn" class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/50 text-amber-200 text-xs font-black transition cursor-pointer">
-                    🏆 Рейтинг
-                </button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="reset-my-score-btn" title="Обнулить мой рекорд" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-rose-200 text-xs font-black transition cursor-pointer">
+                        ↺ 0
+                    </button>
+                    <button type="button" id="open-leaderboard-btn" class="px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/50 text-amber-200 text-xs font-black transition cursor-pointer">
+                        🏆 Рейтинг
+                    </button>
+                </div>
             </div>
 
             <!-- Блок результатов игры -->
@@ -248,9 +253,11 @@
         /**
          * =========================================================================
          * ССЫЛКА НА GOOGLE APPS SCRIPT (ваша подключенная Google Таблица)
+         * И ССЫЛКА НА ВАШЕГО TELEGRAM-БОТА (например: 'https://t.me/your_bot_name')
          * =========================================================================
          */
         const GOOGLE_SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbweR7iJaHcgD2My8FgyI2HFxrXDCMlbScyoi_x7K2Pnl_opf3EzVgxiQtyk9Oi7jJkA/exec';
+        const TELEGRAM_BOT_URL = '';
 
         /**
          * ЗВУКОВОЙ СИНТЕЗАТОР (Web Audio API)
@@ -351,6 +358,7 @@
         const leaderboardSyncStatus = document.getElementById('leaderboard-sync-status');
         const leaderboardList = document.getElementById('leaderboard-list');
         const playerNameInput = document.getElementById('player-name-input');
+        const resetMyScoreBtn = document.getElementById('reset-my-score-btn');
         const tgBadgeIcon = document.getElementById('tg-badge-icon');
         const tgStatusLabel = document.getElementById('tg-status-label');
         const heartEls = [
@@ -421,8 +429,9 @@
         const fallbackMonkey = document.getElementById('fallback-monkey');
 
         let leaderboardEntries = [];
-        const STORAGE_KEY = 'heracles_leaderboard_v3';
-        const MY_PROFILE_KEY = 'heracles_my_profile_v3';
+        const STORAGE_KEY = 'heracles_leaderboard_v4';
+        const MY_PROFILE_KEY = 'heracles_my_profile_v4';
+        const HIGH_SCORE_KEY = 'heraclesGardenHighScore_v4';
 
         const tgUser = tgApp && tgApp.initDataUnsafe ? tgApp.initDataUnsafe.user : null;
         const playerProfile = {
@@ -449,6 +458,14 @@
 
         function loadLocalFallback() {
             try {
+                // Очищаем устаревшие ключи от предыдущих версий
+                localStorage.removeItem('heraclesGardenHighScore');
+                localStorage.removeItem('heracles_leaderboard_v3');
+                localStorage.removeItem('heracles_my_profile_v3');
+
+                const savedHigh = parseInt(localStorage.getItem(HIGH_SCORE_KEY) || '0', 10);
+                game.highScore = Number.isFinite(savedHigh) ? savedHigh : 0;
+
                 const rawList = localStorage.getItem(STORAGE_KEY);
                 if (rawList) {
                     const parsed = JSON.parse(rawList);
@@ -464,9 +481,9 @@
                     }
                     if (Number(me.apples || 0) > game.highScore) {
                         game.highScore = Number(me.apples || 0);
-                        hudHigh.textContent = game.highScore;
                     }
                 }
+                hudHigh.textContent = game.highScore;
             } catch (e) {}
             if (!playerProfile.id) {
                 playerProfile.id = `web_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
@@ -481,16 +498,25 @@
                     name: playerProfile.name,
                     apples: game.highScore
                 }));
-                localStorage.setItem('heraclesGardenHighScore', String(game.highScore));
+                localStorage.setItem(HIGH_SCORE_KEY, String(game.highScore));
             } catch (e) {}
         }
 
         loadLocalFallback();
 
-        function mergeLeaderboardRecords(incomingRecords) {
+        function syncMyRecordFromLeaderboard() {
+            const myEntry = leaderboardEntries.find((item) => item.id === playerProfile.id);
+            const tableBest = myEntry ? Number(myEntry.apples || 0) : 0;
+            game.highScore = tableBest;
+            hudHigh.textContent = game.highScore;
+            if (finalHighEl) finalHighEl.textContent = game.highScore;
+            saveLocalFallback();
+        }
+
+        function replaceLeaderboardFromSheet(incomingRecords) {
             if (!Array.isArray(incomingRecords)) return;
             const byId = new Map();
-            [...leaderboardEntries, ...incomingRecords].forEach((item) => {
+            incomingRecords.forEach((item) => {
                 if (!item || !item.id) return;
                 const prev = byId.get(item.id);
                 const apples = Number(item.apples || 0);
@@ -505,6 +531,22 @@
                 }
             });
             leaderboardEntries = Array.from(byId.values()).sort((a, b) => b.apples - a.apples);
+            syncMyRecordFromLeaderboard();
+        }
+
+        function upsertLocalRecord(record) {
+            const idx = leaderboardEntries.findIndex((item) => item.id === record.id);
+            if (idx >= 0) {
+                leaderboardEntries[idx] = {
+                    ...leaderboardEntries[idx],
+                    ...record,
+                    apples: Math.max(Number(leaderboardEntries[idx].apples || 0), Number(record.apples || 0))
+                };
+            } else {
+                leaderboardEntries.push(record);
+            }
+            leaderboardEntries.sort((a, b) => b.apples - a.apples);
+            syncMyRecordFromLeaderboard();
         }
 
         function escapeHtml(str) {
@@ -607,8 +649,7 @@
                 }
 
                 if (data && Array.isArray(data.records)) {
-                    mergeLeaderboardRecords(data.records);
-                    saveLocalFallback();
+                    replaceLeaderboardFromSheet(data.records);
                     leaderboardSyncStatus.textContent = '● Общий рейтинг Google Таблицы активен';
                     leaderboardSyncStatus.className = 'text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 mb-2';
                     renderLeaderboard();
@@ -639,8 +680,7 @@
                 isTelegram: playerProfile.isTelegram
             };
 
-            mergeLeaderboardRecords([updatedRecord]);
-            saveLocalFallback();
+            upsertLocalRecord(updatedRecord);
             renderLeaderboard();
 
             if (GOOGLE_SHEET_API_URL) {
@@ -662,8 +702,7 @@
                     });
                     const data = await res.json();
                     if (data && Array.isArray(data.records)) {
-                        mergeLeaderboardRecords(data.records);
-                        saveLocalFallback();
+                        replaceLeaderboardFromSheet(data.records);
                         renderLeaderboard();
                         return;
                     }
@@ -680,8 +719,7 @@
                     try {
                         const data = await loadViaJsonp(`${GOOGLE_SHEET_API_URL}?${params.toString()}`);
                         if (data && Array.isArray(data.records)) {
-                            mergeLeaderboardRecords(data.records);
-                            saveLocalFallback();
+                            replaceLeaderboardFromSheet(data.records);
                             renderLeaderboard();
                             return;
                         }
@@ -1721,9 +1759,34 @@
             if (e.target === leaderboardModal) closeLeaderboardModal();
         });
 
-        shareTgBtn.addEventListener('click', () => {
-            const text = `🍎 Я собрал ${game.applesCaught} золотых яблок в игре «Геракл: Сад Гесперид»! Мой рекорд: ${game.highScore}. Попробуй побить!`;
-            const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(text)}`;
+        resetMyScoreBtn.addEventListener('click', () => {
+            game.highScore = 0;
+            game.score = 0;
+            game.applesCaught = 0;
+            hudHigh.textContent = '0';
+            hudScore.textContent = '0';
+            if (finalHighEl) finalHighEl.textContent = '0';
+            if (finalScoreEl) finalScoreEl.textContent = '0';
+            const idx = leaderboardEntries.findIndex((item) => item.id === playerProfile.id);
+            if (idx >= 0) leaderboardEntries[idx].apples = 0;
+            saveLocalFallback();
+            renderLeaderboard();
+        });
+
+        shareTgBtn.addEventListener('click', async () => {
+            await fetchGoogleSheetLeaderboard();
+            const myEntry = leaderboardEntries.find((item) => item.id === playerProfile.id);
+            const actualHigh = myEntry ? Number(myEntry.apples || 0) : game.highScore;
+            game.highScore = actualHigh;
+            finalHighEl.textContent = actualHigh;
+            hudHigh.textContent = actualHigh;
+
+            const botLink = (TELEGRAM_BOT_URL || '').trim();
+            const text = `🍎 Я собрал ${game.applesCaught} золотых яблок в игре «Геракл: Сад Гесперид»! Мой рекорд: ${actualHigh}. Попробуй побить!`;
+            const shareUrl = botLink
+                ? `https://t.me/share/url?url=${encodeURIComponent(botLink)}&text=${encodeURIComponent(text)}`
+                : `https://t.me/share/url?text=${encodeURIComponent(text)}`;
+
             if (tgApp && typeof tgApp.openTelegramLink === 'function') {
                 tgApp.openTelegramLink(shareUrl);
             } else {
