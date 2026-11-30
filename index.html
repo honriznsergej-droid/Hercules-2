@@ -1730,18 +1730,20 @@
         });
 
         shareTgBtn.addEventListener('click', async () => {
+            const lastCaught = Number(game.applesCaught) || 0;
             await fetchGoogleSheetLeaderboard();
             const myEntry = leaderboardEntries.find((item) => item.id === playerProfile.id);
-            const actualHigh = myEntry ? Number(myEntry.apples || 0) : game.highScore;
+            const tableHigh = myEntry ? Number(myEntry.apples || 0) : game.highScore;
+            const actualHigh = Math.max(lastCaught, tableHigh);
             game.highScore = actualHigh;
+            finalScoreEl.textContent = lastCaught;
             finalHighEl.textContent = actualHigh;
             hudHigh.textContent = actualHigh;
 
-            const botLink = (TELEGRAM_BOT_URL || '').trim();
-            const text = `🍎 Я собрал ${game.applesCaught} золотых яблок в игре «Геракл: Сад Гесперид»! Мой рекорд: ${actualHigh}. Попробуй побить!`;
-            const shareUrl = botLink
-                ? `https://t.me/share/url?url=${encodeURIComponent(botLink)}&text=${encodeURIComponent(text)}`
-                : `https://t.me/share/url?text=${encodeURIComponent(text)}`;
+            const cleanPageUrl = `${window.location.origin}${window.location.pathname}`;
+            const targetUrl = (TELEGRAM_BOT_URL || '').trim() || cleanPageUrl;
+            const text = `🍎 Я собрал ${lastCaught} золотых яблок в игре «Геракл: Сад Гесперид»! Мой рекорд: ${actualHigh}. Попробуй побить!`;
+            const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(targetUrl)}&text=${encodeURIComponent(text)}`;
 
             if (tgApp && typeof tgApp.openTelegramLink === 'function') {
                 tgApp.openTelegramLink(shareUrl);
