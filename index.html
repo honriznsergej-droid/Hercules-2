@@ -1741,7 +1741,7 @@
             hudHigh.textContent = actualHigh;
 
             const text = `🍎 Я собрал ${lastCaught} золотых яблок в игре «Геракл: Сад Гесперид»! Мой рекорд: ${actualHigh}. Попробуй побить! ${TELEGRAM_BOT_USERNAME}`;
-            const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(TELEGRAM_BOT_USERNAME)}&text=${encodeURIComponent(text)}`;
+            const shareUrl = `https://t.me/share/url?url=&text=${encodeURIComponent(text)}`;
 
             if (tgApp && typeof tgApp.openTelegramLink === 'function') {
                 tgApp.openTelegramLink(shareUrl);
