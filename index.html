@@ -588,13 +588,13 @@
             if (!url) {
                 leaderboardEntries = [];
                 syncMyRecordFromLeaderboard();
-                leaderboardSyncStatus.textContent = '● Ссылка на Google Таблицу не указана';
+                leaderboardSyncStatus.textContent = '● Рейтинг временно недоступен';
                 leaderboardSyncStatus.className = 'text-[10px] font-extrabold tracking-wide text-rose-300 mb-2';
                 renderLeaderboard();
                 return false;
             }
 
-            leaderboardSyncStatus.textContent = '● Загрузка данных из Google Таблицы...';
+            leaderboardSyncStatus.textContent = '● Загрузка рейтинга...';
             leaderboardSyncStatus.className = 'text-[10px] font-extrabold tracking-wide text-sky-300 mb-2';
 
             try {
@@ -611,7 +611,7 @@
 
                 if (data && Array.isArray(data.records)) {
                     replaceLeaderboardFromSheet(data.records);
-                    leaderboardSyncStatus.textContent = '● Рейтинг загружен из Google Таблицы';
+                    leaderboardSyncStatus.textContent = '● Рейтинг загружен';
                     leaderboardSyncStatus.className = 'text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 mb-2';
                     renderLeaderboard();
                     return true;
@@ -619,7 +619,7 @@
             } catch (err) {
                 leaderboardEntries = [];
                 syncMyRecordFromLeaderboard();
-                leaderboardSyncStatus.textContent = '● Не удалось получить данные из Google Таблицы';
+                leaderboardSyncStatus.textContent = '● Не удалось загрузить рейтинг';
                 leaderboardSyncStatus.className = 'text-[10px] font-extrabold tracking-wide text-rose-300 mb-2';
             }
             renderLeaderboard();
