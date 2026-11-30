@@ -232,6 +232,9 @@
             <p class="text-[11px] font-bold text-amber-100/75 mb-3">
                 Лучшие собиратели золотых яблок Гесперид (ник и рекорд)
             </p>
+            <div id="leaderboard-sync-status" class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300/80 mb-2">
+                ● Подключение к рейтингу...
+            </div>
             <div id="leaderboard-list" class="flex-1 overflow-y-auto space-y-2 pr-1">
                 <div class="text-center text-xs font-bold text-amber-200/70 py-8">Загрузка таблицы рекордов...</div>
             </div>
@@ -241,7 +244,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         /**
          * ЗВУКОВОЙ СИНТЕЗАТОР (Web Audio API)
@@ -338,6 +341,7 @@
         const openLeaderboardBtn = document.getElementById('open-leaderboard-btn');
         const closeLeaderboardBtn = document.getElementById('close-leaderboard-btn');
         const leaderboardModal = document.getElementById('leaderboard-modal');
+        const leaderboardSyncStatus = document.getElementById('leaderboard-sync-status');
         const leaderboardList = document.getElementById('leaderboard-list');
         const playerNameInput = document.getElementById('player-name-input');
         const tgBadgeIcon = document.getElementById('tg-badge-icon');
@@ -441,6 +445,59 @@
         let leaderboardEntries = [];
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'heracles-hesperides';
 
+        // Ключ локального резервного хранилища (используется вместе с облаком и Telegram CloudStorage)
+        const STORAGE_KEY = 'heracles_leaderboard_v2';
+        const MY_PROFILE_KEY = 'heracles_my_profile_v2';
+        const hasTgCloudStorage = Boolean(
+            tgApp &&
+            tgApp.CloudStorage &&
+            typeof tgApp.isVersionAtLeast === 'function' &&
+            tgApp.isVersionAtLeast('6.9')
+        );
+
+        function loadLocalFallback() {
+            try {
+                const rawList = localStorage.getItem(STORAGE_KEY);
+                if (rawList) {
+                    const parsed = JSON.parse(rawList);
+                    if (Array.isArray(parsed)) leaderboardEntries = parsed;
+                }
+                const rawMe = localStorage.getItem(MY_PROFILE_KEY);
+                if (rawMe) {
+                    const me = JSON.parse(rawMe);
+                    if (!playerProfile.id && me.id) playerProfile.id = me.id;
+                    if (!playerProfile.isTelegram && me.name) {
+                        playerProfile.name = me.name;
+                        playerNameInput.value = me.name;
+                    }
+                    if (Number(me.apples || 0) > game.highScore) {
+                        game.highScore = Number(me.apples || 0);
+                        hudHigh.textContent = game.highScore;
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function saveLocalFallback() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(leaderboardEntries));
+                localStorage.setItem(MY_PROFILE_KEY, JSON.stringify({
+                    id: playerProfile.id,
+                    name: playerProfile.name,
+                    apples: game.highScore
+                }));
+            } catch (e) {}
+
+            // Дополнительно сохраняем в облачное хранилище Telegram Mini App, если поддерживается версией клиента (>= 6.9)
+            if (hasTgCloudStorage) {
+                try {
+                    tgApp.CloudStorage.setItem('heracles_best_apples', String(game.highScore));
+                } catch (e) {}
+            }
+        }
+
+        loadLocalFallback();
+
         function escapeHtml(str) {
             return String(str)
                 .replace(/&/g, '&amp;')
@@ -490,13 +547,17 @@
             game.highScore = safeApples;
             hudHigh.textContent = game.highScore;
 
-            const docId = playerProfile.id || (currentAuthUser ? currentAuthUser.uid : null);
+            if (!playerProfile.id) {
+                playerProfile.id = currentAuthUser ? currentAuthUser.uid : `player_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+            }
+            const docId = playerProfile.id;
             const displayName = (playerNameInput.value.trim() || playerProfile.name || 'Герой Олимпа').slice(0, 24);
+            playerProfile.name = displayName;
 
             // Обновляем локальный список сразу для мгновенного отклика
-            const existingIdx = leaderboardEntries.findIndex(item => item.id === (docId || 'local'));
+            const existingIdx = leaderboardEntries.findIndex(item => item.id === docId);
             const updatedRecord = {
-                id: docId || 'local',
+                id: docId,
                 name: displayName,
                 apples: safeApples,
                 score: Number(scoreCount || 0),
@@ -507,15 +568,23 @@
             if (existingIdx >= 0) {
                 if (safeApples >= (leaderboardEntries[existingIdx].apples || 0)) {
                     leaderboardEntries[existingIdx] = updatedRecord;
+                } else {
+                    leaderboardEntries[existingIdx].name = displayName;
+                    leaderboardEntries[existingIdx].hero = player.selectedChar;
                 }
             } else {
                 leaderboardEntries.push(updatedRecord);
             }
+            saveLocalFallback();
             renderLeaderboard();
 
-            if (!db || !currentAuthUser || !docId) return;
+            if (!db || !currentAuthUser) return;
             try {
                 const recordRef = doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', docId);
+                const snap = await getDoc(recordRef);
+                const prevCloudApples = snap.exists() ? Number(snap.data().apples || 0) : 0;
+                const bestApples = Math.max(safeApples, prevCloudApples);
+                updatedRecord.apples = bestApples;
                 await setDoc(recordRef, updatedRecord, { merge: true });
             } catch (err) {
                 console.error('Ошибка сохранения рекорда:', err);
@@ -523,9 +592,34 @@
         }
 
         async function initCloudLeaderboard() {
+            // Загружаем личный рекорд из Telegram CloudStorage, если поддерживается версией клиента (>= 6.9)
+            if (hasTgCloudStorage) {
+                try {
+                    tgApp.CloudStorage.getItem('heracles_best_apples', (err, val) => {
+                        if (!err && val && Number(val) > game.highScore) {
+                            game.highScore = Number(val);
+                            hudHigh.textContent = game.highScore;
+                        }
+                    });
+                } catch (e) {}
+            }
+
             try {
-                if (typeof __firebase_config === 'undefined') return;
-                const firebaseConfig = JSON.parse(__firebase_config);
+                // Поддерживаем конфиг из среды или window.FIREBASE_CONFIG (если захотите подключить свой Firebase на GitHub)
+                const rawConfig = typeof __firebase_config !== 'undefined'
+                    ? __firebase_config
+                    : (window.FIREBASE_CONFIG ? JSON.stringify(window.FIREBASE_CONFIG) : null);
+
+                if (!rawConfig) {
+                    if (leaderboardSyncStatus) {
+                        leaderboardSyncStatus.textContent = '● Сохраняется на устройстве (для общего топа на GitHub нужен Firebase)';
+                        leaderboardSyncStatus.className = 'text-[10px] font-extrabold tracking-wide text-amber-300/80 mb-2';
+                    }
+                    renderLeaderboard();
+                    return;
+                }
+
+                const firebaseConfig = typeof rawConfig === 'string' ? JSON.parse(rawConfig) : rawConfig;
                 const app = initializeApp(firebaseConfig);
                 const auth = getAuth(app);
                 db = getFirestore(app);
@@ -542,6 +636,12 @@
                 if (!playerProfile.id) {
                     playerProfile.id = currentAuthUser.uid;
                 }
+                saveLocalFallback();
+
+                if (leaderboardSyncStatus) {
+                    leaderboardSyncStatus.textContent = '● Общий облачный рейтинг активен';
+                    leaderboardSyncStatus.className = 'text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 mb-2';
+                }
 
                 const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
                 onSnapshot(colRef, (snapshot) => {
@@ -556,6 +656,7 @@
                         game.highScore = Number(myEntry.apples || 0);
                         hudHigh.textContent = game.highScore;
                     }
+                    saveLocalFallback();
                     renderLeaderboard();
                 }, (error) => {
                     console.error('Ошибка чтения рейтинга:', error);
