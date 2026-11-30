@@ -67,7 +67,7 @@
 
             <div id="combo-badge" class="opacity-0 scale-90 transition-all duration-200 bg-gradient-to-r from-amber-500/90 to-orange-600/90 backdrop-blur-md border border-yellow-200 rounded-2xl px-3 py-2 shadow-lg">
                 <div class="text-[10px] font-black uppercase text-amber-100">Серия</div>
-                <div id="hud-combo" class="text-lg sm:text-2xl font-black text-white leading-none">x2</div>
+                <div id="hud-combo" class="text-lg sm:text-2xl font-black text-white leading-none">3 🔥</div>
             </div>
         </div>
 
@@ -94,18 +94,12 @@
         </div>
     </div>
 
-    <!-- Индикатор активного бонуса Амброзии -->
-    <div id="fever-bar-wrap" class="fixed top-20 left-1/2 -translate-x-1/2 z-20 hidden items-center gap-2 bg-amber-950/80 backdrop-blur-md border border-yellow-300 px-4 py-1.5 rounded-full shadow-xl pointer-events-none">
-        <span class="text-base animate-spin">✨</span>
-        <span class="text-xs font-black uppercase tracking-wider text-yellow-200">Дар Гесперид: Двойные очки!</span>
-    </div>
-
     <!-- Стартовый / Финальный оверлей -->
     <div id="menu-overlay" class="fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="bg-gradient-to-b from-slate-900/95 via-indigo-950/95 to-slate-950/95 border-2 border-amber-300/70 rounded-[2rem] p-6 sm:p-8 max-w-md w-full text-center shadow-2xl">
-            <div class="flex items-center justify-center gap-2 text-5xl sm:text-6xl mb-2 drop-shadow-lg">
+        <div class="bg-gradient-to-b from-slate-900/95 via-indigo-950/95 to-slate-950/95 border-2 border-amber-300/70 rounded-[2rem] p-5 sm:p-7 max-w-md w-full text-center shadow-2xl max-h-[94vh] overflow-y-auto">
+            <div class="flex items-center justify-center gap-2 text-4xl sm:text-5xl mb-1.5 drop-shadow-lg">
                 <span>🏛️</span>
-                <svg viewBox="0 0 36 36" class="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-[0_0_12px_rgba(250,204,21,0.85)]">
+                <svg viewBox="0 0 36 36" class="w-10 h-10 sm:w-12 sm:h-12 drop-shadow-[0_0_12px_rgba(250,204,21,0.85)]">
                     <defs>
                         <radialGradient id="titleGoldApple" cx="35%" cy="30%" r="70%">
                             <stop offset="0%" stop-color="#fef9c3"/>
@@ -120,17 +114,17 @@
                 </svg>
                 <span>🏺</span>
             </div>
-            <h1 id="menu-title" class="antique-font text-2xl sm:text-4xl font-black bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 bg-clip-text text-transparent mb-2">
+            <h1 id="menu-title" class="antique-font text-2xl sm:text-3xl font-black bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 bg-clip-text text-transparent mb-1.5">
                 ГЕРАКЛ: САД ГЕСПЕРИД
             </h1>
-            <p id="menu-subtitle" class="text-amber-100/90 text-xs sm:text-sm font-bold leading-relaxed mb-5">
+            <p id="menu-subtitle" class="text-amber-100/90 text-xs sm:text-sm font-bold leading-relaxed mb-4">
                 Двигай Геракла пальцем, мышкой или стрелками <span class="text-amber-300">← →</span> и лови золотые яблоки в античный горшок с Медузой!
             </p>
 
             <!-- Подсказка по предметам -->
-            <div class="grid grid-cols-3 gap-2 mb-5 text-xs font-extrabold">
-                <div class="bg-white/5 border border-amber-400/30 rounded-2xl p-2.5">
-                    <svg viewBox="0 0 36 36" class="w-8 h-8 mx-auto mb-1 drop-shadow-[0_0_8px_rgba(250,204,21,0.75)]">
+            <div class="grid grid-cols-3 gap-2 mb-4 text-xs font-extrabold">
+                <div class="bg-white/5 border border-amber-400/30 rounded-2xl p-2">
+                    <svg viewBox="0 0 36 36" class="w-7 h-7 mx-auto mb-1 drop-shadow-[0_0_8px_rgba(250,204,21,0.75)]">
                         <defs>
                             <radialGradient id="cardGoldApple" cx="35%" cy="30%" r="70%">
                                 <stop offset="0%" stop-color="#fef9c3"/>
@@ -144,15 +138,15 @@
                         <ellipse cx="14" cy="15" rx="3.2" ry="1.8" transform="rotate(-35 14 15)" fill="#ffffff" opacity="0.8"/>
                     </svg>
                     <div class="text-amber-300">Яблоко</div>
-                    <div class="text-[11px] text-slate-300">+1 очко</div>
+                    <div class="text-[11px] text-slate-300">+1 яблоко</div>
                 </div>
-                <div class="bg-white/5 border border-emerald-400/30 rounded-2xl p-2.5">
-                    <div class="text-2xl mb-1">🍯</div>
+                <div class="bg-white/5 border border-emerald-400/30 rounded-2xl p-2">
+                    <div class="text-xl mb-1">🍯</div>
                     <div class="text-emerald-300">Амброзия</div>
-                    <div class="text-[11px] text-slate-300">x2 очки + ❤️</div>
+                    <div class="text-[11px] text-slate-300">+1 ❤️ жизнь</div>
                 </div>
-                <div class="bg-white/5 border border-rose-400/30 rounded-2xl p-2.5">
-                    <div class="text-2xl mb-1">⚡</div>
+                <div class="bg-white/5 border border-rose-400/30 rounded-2xl p-2">
+                    <div class="text-xl mb-1">⚡</div>
                     <div class="text-rose-400">Молния</div>
                     <div class="text-[11px] text-slate-300">Не ловить!</div>
                 </div>
@@ -160,18 +154,18 @@
 
             <!-- Выбор персонажа из GitHub (hero.png / heromonkey.png) -->
             <div class="mb-4">
-                <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-200/80 mb-2">Выбери героя</div>
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-200/80 mb-1.5">Выбери героя</div>
                 <div class="grid grid-cols-2 gap-2.5">
-                    <button type="button" id="char-btn-heracles" data-char="heracles" class="char-select-btn flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-2xl bg-amber-400/20 border-2 border-amber-300 text-amber-200 shadow-lg transition cursor-pointer">
-                        <div class="w-12 h-12 rounded-xl bg-slate-950/60 border border-amber-300/40 flex items-center justify-center overflow-hidden">
+                    <button type="button" id="char-btn-heracles" data-char="heracles" class="char-select-btn flex flex-col items-center justify-center gap-1 p-2 rounded-2xl bg-amber-400/20 border-2 border-amber-300 text-amber-200 shadow-lg transition cursor-pointer">
+                        <div class="w-11 h-11 rounded-xl bg-slate-950/60 border border-amber-300/40 flex items-center justify-center overflow-hidden">
                             <img id="preview-heracles" src="hero.png" alt="Геракл" fetchpriority="high" decoding="sync" class="w-full h-full object-contain">
                             <span id="fallback-heracles" class="text-2xl hidden">🏛️</span>
                         </div>
                         <span class="text-xs font-black tracking-wide">Геракл</span>
                     </button>
 
-                    <button type="button" id="char-btn-monkey" data-char="monkey" class="char-select-btn flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border-2 border-white/15 hover:border-amber-300/50 text-slate-300 transition cursor-pointer">
-                        <div class="w-12 h-12 rounded-xl bg-slate-950/60 border border-amber-300/40 flex items-center justify-center overflow-hidden">
+                    <button type="button" id="char-btn-monkey" data-char="monkey" class="char-select-btn flex flex-col items-center justify-center gap-1 p-2 rounded-2xl bg-white/5 border-2 border-white/15 hover:border-amber-300/50 text-slate-300 transition cursor-pointer">
+                        <div class="w-11 h-11 rounded-xl bg-slate-950/60 border border-amber-300/40 flex items-center justify-center overflow-hidden">
                             <img id="preview-monkey" src="heromonkey.png" alt="Геракл обезьяна" fetchpriority="high" decoding="sync" class="w-full h-full object-contain">
                             <span id="fallback-monkey" class="text-2xl hidden">🐵</span>
                         </div>
@@ -195,7 +189,7 @@
             </div>
 
             <!-- Блок результатов игры -->
-            <div id="gameover-stats" class="hidden bg-amber-950/50 border border-amber-400/40 rounded-2xl p-4 mb-5">
+            <div id="gameover-stats" class="hidden bg-amber-950/50 border border-amber-400/40 rounded-2xl p-3.5 mb-4">
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <div class="text-[11px] font-bold uppercase text-amber-200/70">Собрано</div>
@@ -209,6 +203,10 @@
                 <div id="new-record-tag" class="hidden mt-2.5 inline-block px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider">
                     🏆 Новый рекорд!
                 </div>
+                <button type="button" id="share-tg-btn" class="mt-3 w-full py-2.5 px-4 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 text-xs sm:text-sm font-black flex items-center justify-center gap-2 transition cursor-pointer">
+                    <span>📢</span>
+                    <span>Поделиться рекордом в Telegram</span>
+                </button>
             </div>
 
             <button id="play-btn" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:to-yellow-400 active:translate-y-0.5 text-slate-950 antique-font font-black text-xl sm:text-2xl border-b-4 border-amber-700 shadow-xl transition cursor-pointer">
@@ -220,20 +218,25 @@
     <!-- Модальное окно глобального рейтинга игроков -->
     <div id="leaderboard-modal" class="fixed inset-0 z-40 hidden bg-slate-950/75 backdrop-blur-md items-center justify-center p-4">
         <div class="bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-950 border-2 border-amber-300/70 rounded-[2rem] p-5 sm:p-6 max-w-md w-full shadow-2xl flex flex-col max-h-[85vh]">
-            <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-between mb-2">
                 <div class="flex items-center gap-2">
                     <span class="text-2xl">🏆</span>
                     <h2 class="antique-font text-xl sm:text-2xl font-black text-amber-300">РЕЙТИНГ ОЛИМПА</h2>
                 </div>
-                <button type="button" id="close-leaderboard-btn" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-amber-200 font-black flex items-center justify-center transition cursor-pointer">
-                    ✕
-                </button>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" id="refresh-leaderboard-btn" title="Обновить таблицу" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-amber-200 font-black flex items-center justify-center transition cursor-pointer">
+                        ↻
+                    </button>
+                    <button type="button" id="close-leaderboard-btn" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-amber-200 font-black flex items-center justify-center transition cursor-pointer">
+                        ✕
+                    </button>
+                </div>
             </div>
-            <p class="text-[11px] font-bold text-amber-100/75 mb-3">
+            <p class="text-[11px] font-bold text-amber-100/75 mb-2">
                 Лучшие собиратели золотых яблок Гесперид (ник и рекорд)
             </p>
-            <div id="leaderboard-sync-status" class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300/80 mb-2">
-                ● Подключение к рейтингу...
+            <div id="leaderboard-sync-status" class="text-[10px] font-extrabold tracking-wide text-emerald-300/80 mb-2">
+                ● Загрузка рейтинга...
             </div>
             <div id="leaderboard-list" class="flex-1 overflow-y-auto space-y-2 pr-1">
                 <div class="text-center text-xs font-bold text-amber-200/70 py-8">Загрузка таблицы рекордов...</div>
@@ -241,10 +244,13 @@
         </div>
     </div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    <script>
+        /**
+         * =========================================================================
+         * ССЫЛКА НА GOOGLE APPS SCRIPT (ваша подключенная Google Таблица)
+         * =========================================================================
+         */
+        const GOOGLE_SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbwTL7bxZUC1ONTKriTTgkTkYC0qFj8wzki5D4-8Y_BXZRZaBIr1ePIUjoclG0nnL_-o/exec';
 
         /**
          * ЗВУКОВОЙ СИНТЕЗАТОР (Web Audio API)
@@ -326,7 +332,6 @@
         const hudCombo = document.getElementById('hud-combo');
         const comboBadge = document.getElementById('combo-badge');
         const hudHigh = document.getElementById('hud-high');
-        const feverBarWrap = document.getElementById('fever-bar-wrap');
         const menuOverlay = document.getElementById('menu-overlay');
         const menuTitle = document.getElementById('menu-title');
         const menuSubtitle = document.getElementById('menu-subtitle');
@@ -334,11 +339,13 @@
         const finalScoreEl = document.getElementById('final-score');
         const finalHighEl = document.getElementById('final-high');
         const newRecordTag = document.getElementById('new-record-tag');
+        const shareTgBtn = document.getElementById('share-tg-btn');
         const playBtn = document.getElementById('play-btn');
         const soundBtn = document.getElementById('sound-btn');
         const soundIcon = document.getElementById('sound-icon');
         const leaderboardHudBtn = document.getElementById('leaderboard-hud-btn');
         const openLeaderboardBtn = document.getElementById('open-leaderboard-btn');
+        const refreshLeaderboardBtn = document.getElementById('refresh-leaderboard-btn');
         const closeLeaderboardBtn = document.getElementById('close-leaderboard-btn');
         const leaderboardModal = document.getElementById('leaderboard-modal');
         const leaderboardSyncStatus = document.getElementById('leaderboard-sync-status');
@@ -352,11 +359,13 @@
             document.getElementById('heart-2')
         ];
 
-        const charButtons = document.querySelectorAll('.char-select-btn');
-        const previewHeracles = document.getElementById('preview-heracles');
-        const fallbackHeracles = document.getElementById('fallback-heracles');
-        const previewMonkey = document.getElementById('preview-monkey');
-        const fallbackMonkey = document.getElementById('fallback-monkey');
+        const tgApp = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+        if (tgApp) {
+            try {
+                tgApp.ready();
+                tgApp.expand();
+            } catch (e) {}
+        }
 
         let W = window.innerWidth;
         let H = window.innerHeight;
@@ -367,18 +376,17 @@
             score: 0,
             applesCaught: 0,
             speedLevel: 1,
-            highScore: 0,
+            highScore: parseInt(localStorage.getItem('heraclesGardenHighScore') || '0', 10),
             lives: 3,
             combo: 0,
-            feverTimer: 0,
             spawnTimer: 0.4,
             shakeTime: 0,
             time: 0,
             customBgImg: null,
             bgMonkeyImgs: [null, null],
             bgMonkeys: [
-                { imgIdx: 0, nx: 0.70, ny: 0.69, dir: -1, speed: 0.062, scale: 0.56, phase: 1.4, state: 'scratch', timer: 1.8 },
-                { imgIdx: 1, nx: 0.34, ny: 0.72, dir: 1, speed: 0.070, scale: 0.62, phase: 4.1, state: 'run', timer: 3.3 }
+                { nx: 0.28, ny: 0.67, dir: 1, speed: 0.055, phase: 0.3, scale: 0.92, state: 'run', timer: 2.8, imgIdx: 0 },
+                { nx: 0.72, ny: 0.70, dir: -1, speed: 0.062, phase: 2.1, scale: 1.04, state: 'run', timer: 2.2, imgIdx: 1 }
             ],
             items: [],
             particles: [],
@@ -393,7 +401,7 @@
             visualFacing: 1,
             walkCycle: 0,
             catchSquash: 0,
-            selectedChar: 'heracles',
+            selectedChar: localStorage.getItem('heraclesSelectedChar') || 'heracles',
             sprites: {
                 heracles: null,
                 monkey: null
@@ -406,16 +414,15 @@
             right: false
         };
 
-        /**
-         * ИНТЕГРАЦИЯ TELEGRAM WEBAPP И ОБЛАЧНОГО РЕЙТИНГА
-         */
-        const tgApp = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-        if (tgApp) {
-            try {
-                tgApp.ready();
-                tgApp.expand();
-            } catch (e) {}
-        }
+        const charButtons = document.querySelectorAll('.char-select-btn');
+        const previewHeracles = document.getElementById('preview-heracles');
+        const fallbackHeracles = document.getElementById('fallback-heracles');
+        const previewMonkey = document.getElementById('preview-monkey');
+        const fallbackMonkey = document.getElementById('fallback-monkey');
+
+        let leaderboardEntries = [];
+        const STORAGE_KEY = 'heracles_leaderboard_v3';
+        const MY_PROFILE_KEY = 'heracles_my_profile_v3';
 
         const tgUser = tgApp && tgApp.initDataUnsafe ? tgApp.initDataUnsafe.user : null;
         const playerProfile = {
@@ -440,21 +447,6 @@
             });
         }
 
-        let db = null;
-        let currentAuthUser = null;
-        let leaderboardEntries = [];
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'heracles-hesperides';
-
-        // Ключ локального резервного хранилища (используется вместе с облаком и Telegram CloudStorage)
-        const STORAGE_KEY = 'heracles_leaderboard_v2';
-        const MY_PROFILE_KEY = 'heracles_my_profile_v2';
-        const hasTgCloudStorage = Boolean(
-            tgApp &&
-            tgApp.CloudStorage &&
-            typeof tgApp.isVersionAtLeast === 'function' &&
-            tgApp.isVersionAtLeast('6.9')
-        );
-
         function loadLocalFallback() {
             try {
                 const rawList = localStorage.getItem(STORAGE_KEY);
@@ -476,6 +468,9 @@
                     }
                 }
             } catch (e) {}
+            if (!playerProfile.id) {
+                playerProfile.id = `web_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+            }
         }
 
         function saveLocalFallback() {
@@ -486,17 +481,36 @@
                     name: playerProfile.name,
                     apples: game.highScore
                 }));
+                localStorage.setItem('heraclesGardenHighScore', String(game.highScore));
             } catch (e) {}
-
-            // Дополнительно сохраняем в облачное хранилище Telegram Mini App, если поддерживается версией клиента (>= 6.9)
-            if (hasTgCloudStorage) {
-                try {
-                    tgApp.CloudStorage.setItem('heracles_best_apples', String(game.highScore));
-                } catch (e) {}
-            }
         }
 
         loadLocalFallback();
+
+        function mergeLeaderboardRecords(incomingRecords) {
+            if (!Array.isArray(incomingRecords)) return;
+            const byId = new Map();
+            [...leaderboardEntries, ...incomingRecords].forEach((item) => {
+                if (!item || !item.id) return;
+                const prev = byId.get(item.id);
+                const apples = Number(item.apples || 0);
+                if (!prev || apples >= Number(prev.apples || 0)) {
+                    byId.set(item.id, {
+                        id: String(item.id),
+                        name: String(item.name || 'Герой Олимпа'),
+                        apples,
+                        hero: item.hero || 'heracles',
+                        isTelegram: Boolean(item.isTelegram)
+                    });
+                }
+            });
+            leaderboardEntries = Array.from(byId.values());
+            const myEntry = leaderboardEntries.find(item => item.id === playerProfile.id);
+            if (myEntry && Number(myEntry.apples || 0) > game.highScore) {
+                game.highScore = Number(myEntry.apples || 0);
+                hudHigh.textContent = game.highScore;
+            }
+        }
 
         function escapeHtml(str) {
             return String(str)
@@ -508,7 +522,7 @@
 
         function renderLeaderboard() {
             const sorted = [...leaderboardEntries].sort((a, b) => (b.apples || 0) - (a.apples || 0));
-            const myDocId = playerProfile.id || (currentAuthUser ? currentAuthUser.uid : 'local');
+            const myDocId = playerProfile.id;
 
             if (sorted.length === 0) {
                 leaderboardList.innerHTML = '<div class="text-center text-xs font-bold text-amber-200/70 py-8">Пока нет рекордов. Стань первым героем!</div>';
@@ -542,159 +556,102 @@
             }).join('');
         }
 
-        async function savePlayerRecord(applesCount, scoreCount) {
+        async function fetchGoogleSheetLeaderboard() {
+            const url = (GOOGLE_SHEET_API_URL || '').trim();
+            if (!url) {
+                leaderboardSyncStatus.textContent = '● Локальный режим';
+                leaderboardSyncStatus.className = 'text-[10px] font-extrabold tracking-wide text-amber-300/80 mb-2';
+                renderLeaderboard();
+                return false;
+            }
+
+            leaderboardSyncStatus.textContent = '● Синхронизация с Google Таблицей...';
+            leaderboardSyncStatus.className = 'text-[10px] font-extrabold tracking-wide text-sky-300 mb-2';
+
+            try {
+                const res = await fetch(`${url}?t=${Date.now()}`, {
+                    method: 'GET',
+                    redirect: 'follow'
+                });
+                const data = await res.json();
+                if (data && Array.isArray(data.records)) {
+                    mergeLeaderboardRecords(data.records);
+                    saveLocalFallback();
+                    leaderboardSyncStatus.textContent = '● Общий рейтинг Google Таблицы активен';
+                    leaderboardSyncStatus.className = 'text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 mb-2';
+                    renderLeaderboard();
+                    return true;
+                }
+            } catch (err) {
+                leaderboardSyncStatus.textContent = '● Ошибка связи с таблицей (показан кэш)';
+                leaderboardSyncStatus.className = 'text-[10px] font-extrabold tracking-wide text-rose-300 mb-2';
+            }
+            renderLeaderboard();
+            return false;
+        }
+
+        async function savePlayerRecord(applesCount) {
             const safeApples = Math.max(Number(applesCount || 0), game.highScore);
             game.highScore = safeApples;
             hudHigh.textContent = game.highScore;
 
-            if (!playerProfile.id) {
-                playerProfile.id = currentAuthUser ? currentAuthUser.uid : `player_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-            }
             const docId = playerProfile.id;
             const displayName = (playerNameInput.value.trim() || playerProfile.name || 'Герой Олимпа').slice(0, 24);
             playerProfile.name = displayName;
 
-            // Обновляем локальный список сразу для мгновенного отклика
-            const existingIdx = leaderboardEntries.findIndex(item => item.id === docId);
             const updatedRecord = {
                 id: docId,
                 name: displayName,
                 apples: safeApples,
-                score: Number(scoreCount || 0),
                 hero: player.selectedChar,
-                isTelegram: playerProfile.isTelegram,
-                updatedAt: Date.now()
+                isTelegram: playerProfile.isTelegram
             };
-            if (existingIdx >= 0) {
-                if (safeApples >= (leaderboardEntries[existingIdx].apples || 0)) {
-                    leaderboardEntries[existingIdx] = updatedRecord;
-                } else {
-                    leaderboardEntries[existingIdx].name = displayName;
-                    leaderboardEntries[existingIdx].hero = player.selectedChar;
-                }
-            } else {
-                leaderboardEntries.push(updatedRecord);
-            }
+
+            mergeLeaderboardRecords([updatedRecord]);
             saveLocalFallback();
             renderLeaderboard();
 
-            if (!db || !currentAuthUser) return;
-            try {
-                const recordRef = doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', docId);
-                const snap = await getDoc(recordRef);
-                const prevCloudApples = snap.exists() ? Number(snap.data().apples || 0) : 0;
-                const bestApples = Math.max(safeApples, prevCloudApples);
-                updatedRecord.apples = bestApples;
-                await setDoc(recordRef, updatedRecord, { merge: true });
-            } catch (err) {
-                console.error('Ошибка сохранения рекорда:', err);
-            }
-        }
-
-        async function initCloudLeaderboard() {
-            // Загружаем личный рекорд из Telegram CloudStorage, если поддерживается версией клиента (>= 6.9)
-            if (hasTgCloudStorage) {
+            if (GOOGLE_SHEET_API_URL) {
                 try {
-                    tgApp.CloudStorage.getItem('heracles_best_apples', (err, val) => {
-                        if (!err && val && Number(val) > game.highScore) {
-                            game.highScore = Number(val);
-                            hudHigh.textContent = game.highScore;
-                        }
+                    const res = await fetch(GOOGLE_SHEET_API_URL, {
+                        method: 'POST',
+                        redirect: 'follow',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(updatedRecord)
                     });
-                } catch (e) {}
-            }
-
-            try {
-                // Поддерживаем конфиг из среды или window.FIREBASE_CONFIG (если захотите подключить свой Firebase на GitHub)
-                const rawConfig = typeof __firebase_config !== 'undefined'
-                    ? __firebase_config
-                    : (window.FIREBASE_CONFIG ? JSON.stringify(window.FIREBASE_CONFIG) : null);
-
-                if (!rawConfig) {
-                    if (leaderboardSyncStatus) {
-                        leaderboardSyncStatus.textContent = '● Сохраняется на устройстве (для общего топа на GitHub нужен Firebase)';
-                        leaderboardSyncStatus.className = 'text-[10px] font-extrabold tracking-wide text-amber-300/80 mb-2';
+                    const data = await res.json();
+                    if (data && Array.isArray(data.records)) {
+                        mergeLeaderboardRecords(data.records);
+                        saveLocalFallback();
+                        renderLeaderboard();
                     }
-                    renderLeaderboard();
-                    return;
-                }
-
-                const firebaseConfig = typeof rawConfig === 'string' ? JSON.parse(rawConfig) : rawConfig;
-                const app = initializeApp(firebaseConfig);
-                const auth = getAuth(app);
-                db = getFirestore(app);
-
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                    currentAuthUser = cred.user;
-                } else {
-                    const cred = await signInAnonymously(auth);
-                    currentAuthUser = cred.user;
-                }
-
-                if (!currentAuthUser) return;
-                if (!playerProfile.id) {
-                    playerProfile.id = currentAuthUser.uid;
-                }
-                saveLocalFallback();
-
-                if (leaderboardSyncStatus) {
-                    leaderboardSyncStatus.textContent = '● Общий облачный рейтинг активен';
-                    leaderboardSyncStatus.className = 'text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 mb-2';
-                }
-
-                const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
-                onSnapshot(colRef, (snapshot) => {
-                    const items = [];
-                    snapshot.forEach((docSnap) => {
-                        items.push({ id: docSnap.id, ...docSnap.data() });
-                    });
-                    leaderboardEntries = items;
-
-                    const myEntry = items.find(item => item.id === playerProfile.id);
-                    if (myEntry && Number(myEntry.apples || 0) > game.highScore) {
-                        game.highScore = Number(myEntry.apples || 0);
-                        hudHigh.textContent = game.highScore;
+                } catch (err) {
+                    // Резервная отправка при CORS-ограничении редиректа Google Apps Script (в т.ч. в blob-превью)
+                    try {
+                        await fetch(GOOGLE_SHEET_API_URL, {
+                            method: 'POST',
+                            mode: 'no-cors',
+                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                            body: JSON.stringify(updatedRecord)
+                        });
+                        setTimeout(fetchGoogleSheetLeaderboard, 1200);
+                    } catch (fallbackErr) {
+                        // Игнорируем сетевой сбой в офлайн-режиме; рекорд уже сохранён локально
                     }
-                    saveLocalFallback();
-                    renderLeaderboard();
-                }, (error) => {
-                    console.error('Ошибка чтения рейтинга:', error);
-                });
-            } catch (err) {
-                console.error('Ошибка инициализации облачного рейтинга:', err);
+                }
             }
         }
-
-        initCloudLeaderboard();
-
-        function openLeaderboard() {
-            renderLeaderboard();
-            leaderboardModal.classList.remove('hidden');
-            leaderboardModal.classList.add('flex');
-        }
-
-        function closeLeaderboard() {
-            leaderboardModal.classList.add('hidden');
-            leaderboardModal.classList.remove('flex');
-        }
-
-        leaderboardHudBtn.addEventListener('click', openLeaderboard);
-        openLeaderboardBtn.addEventListener('click', openLeaderboard);
-        closeLeaderboardBtn.addEventListener('click', closeLeaderboard);
-        leaderboardModal.addEventListener('click', (e) => {
-            if (e.target === leaderboardModal) closeLeaderboard();
-        });
 
         function applySelectedCharacter(charKey) {
             player.selectedChar = charKey;
+            localStorage.setItem('heraclesSelectedChar', charKey);
             player.customImg = player.sprites[charKey] || null;
 
             charButtons.forEach((btn) => {
                 const isActive = btn.dataset.char === charKey;
                 btn.className = isActive
-                    ? 'char-select-btn flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-2xl bg-amber-400/20 border-2 border-amber-300 text-amber-200 shadow-lg transition cursor-pointer'
-                    : 'char-select-btn flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border-2 border-white/15 hover:border-amber-300/50 text-slate-300 transition cursor-pointer';
+                    ? 'char-select-btn flex flex-col items-center justify-center gap-1 p-2 rounded-2xl bg-amber-400/20 border-2 border-amber-300 text-amber-200 shadow-lg transition cursor-pointer'
+                    : 'char-select-btn flex flex-col items-center justify-center gap-1 p-2 rounded-2xl bg-white/5 border-2 border-white/15 hover:border-amber-300/50 text-slate-300 transition cursor-pointer';
             });
         }
 
@@ -706,65 +663,56 @@
 
         hudHigh.textContent = game.highScore;
 
-        // Параллельная загрузка первого доступного спрайта из списка кандидатов (без задержки на 404)
+        // Параллельная предзагрузка спрайтов персонажей, фона и обезьянок из GitHub
         function loadFirstAvailableImage(candidates, onSuccess) {
             let resolved = false;
             candidates.forEach((src) => {
                 const img = new Image();
-                if ('fetchPriority' in img) img.fetchPriority = 'high';
+                img.fetchPriority = 'high';
+                img.decoding = 'sync';
                 img.onload = () => {
-                    if (!resolved && img.naturalWidth > 0) {
+                    if (!resolved) {
                         resolved = true;
                         onSuccess(img);
                     }
                 };
-                img.onerror = () => {};
                 img.src = src;
             });
         }
 
-        // Ускоренная привязка предзагруженных тегов <img> для иконок и персонажей
-        function bindCharacterSprite(imgEl, fallbackEl, charKey, candidates) {
-            let idx = 0;
-            const handleLoaded = () => {
-                if (imgEl.naturalWidth > 0) {
-                    player.sprites[charKey] = imgEl;
-                    imgEl.classList.remove('hidden');
-                    fallbackEl.classList.add('hidden');
-                    if (player.selectedChar === charKey) {
-                        player.customImg = imgEl;
-                    }
+        previewHeracles.onerror = () => {
+            previewHeracles.classList.add('hidden');
+            fallbackHeracles.classList.remove('hidden');
+        };
+        previewMonkey.onerror = () => {
+            previewMonkey.classList.add('hidden');
+            fallbackMonkey.classList.remove('hidden');
+        };
+
+        loadFirstAvailableImage(
+            ['hero.png', 'hero.PNG', 'hero.webp', 'hero.WEBP', 'hero.jpg', 'hero.JPG'],
+            (img) => {
+                player.sprites.heracles = img;
+                previewHeracles.src = img.src;
+                previewHeracles.classList.remove('hidden');
+                fallbackHeracles.classList.add('hidden');
+                if (player.selectedChar === 'heracles') {
+                    player.customImg = img;
                 }
-            };
-
-            if (imgEl.complete && imgEl.naturalWidth > 0) {
-                handleLoaded();
-            } else {
-                imgEl.addEventListener('load', handleLoaded);
-                imgEl.addEventListener('error', () => {
-                    idx++;
-                    if (idx < candidates.length) {
-                        imgEl.src = candidates[idx];
-                    } else {
-                        imgEl.classList.add('hidden');
-                        fallbackEl.classList.remove('hidden');
-                    }
-                });
             }
-        }
-
-        bindCharacterSprite(
-            previewHeracles,
-            fallbackHeracles,
-            'heracles',
-            ['hero.png', 'hero.PNG', 'hero.webp', 'hero.WEBP', 'hero.jpg', 'hero.JPG']
         );
 
-        bindCharacterSprite(
-            previewMonkey,
-            fallbackMonkey,
-            'monkey',
-            ['heromonkey.png', 'heromonkey.PNG', 'heromonkey.webp', 'heromonkey.WEBP', 'heromonkey.jpg', 'heromonkey.JPG']
+        loadFirstAvailableImage(
+            ['heromonkey.png', 'heromonkey.PNG', 'heromonkey.webp', 'heromonkey.WEBP', 'heromonkey.jpg', 'heromonkey.JPG'],
+            (img) => {
+                player.sprites.monkey = img;
+                previewMonkey.src = img.src;
+                previewMonkey.classList.remove('hidden');
+                fallbackMonkey.classList.add('hidden');
+                if (player.selectedChar === 'monkey') {
+                    player.customImg = img;
+                }
+            }
         );
 
         applySelectedCharacter(player.selectedChar);
@@ -801,9 +749,6 @@
             }
         }
 
-        /**
-         * ОТРИСОВКА ФОНА (Кастомный фон из GitHub или встроенный Сад Гесперид)
-         */
         function drawBackground() {
             if (game.customBgImg && game.customBgImg.complete && game.customBgImg.naturalWidth > 0) {
                 const img = game.customBgImg;
@@ -816,7 +761,6 @@
                 return;
             }
 
-            // Закатное небо Олимпа
             const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
             skyGrad.addColorStop(0, '#1e1b4b');
             skyGrad.addColorStop(0.38, '#581c87');
@@ -825,7 +769,6 @@
             ctx.fillStyle = skyGrad;
             ctx.fillRect(0, 0, W, H);
 
-            // Сияющее солнце за горой
             const sunX = W * 0.5;
             const sunY = H * 0.52;
             const sunGlow = ctx.createRadialGradient(sunX, sunY, 15, sunX, sunY, Math.max(W, H) * 0.45);
@@ -835,7 +778,6 @@
             ctx.fillStyle = sunGlow;
             ctx.fillRect(0, 0, W, H);
 
-            // Гора Олимп на горизонте
             ctx.fillStyle = '#3b2f63';
             ctx.beginPath();
             ctx.moveTo(W * 0.12, H * 0.78);
@@ -844,7 +786,6 @@
             ctx.closePath();
             ctx.fill();
 
-            // Изумрудный луг у подножия
             const groundY = H - 88;
             const meadowGrad = ctx.createLinearGradient(0, groundY - 60, 0, H);
             meadowGrad.addColorStop(0, '#3f6212');
@@ -853,13 +794,11 @@
             ctx.fillStyle = meadowGrad;
             ctx.fillRect(0, groundY - 25, W, H - groundY + 25);
 
-            // Стволы священных яблонь по краям и верхние ветви с золотыми плодами
             const trunkW = Math.max(42, W * 0.065);
             ctx.fillStyle = '#291509';
             ctx.fillRect(0, 0, trunkW, H);
             ctx.fillRect(W - trunkW, 0, trunkW, H);
 
-            // Верхняя зеленая крона яблонь
             ctx.fillStyle = '#14532d';
             for (let x = 0; x <= W + 60; x += 65) {
                 ctx.beginPath();
@@ -868,28 +807,25 @@
             }
         }
 
-        /**
-         * ОБНОВЛЕНИЕ И ОТРИСОВКА 2 ОБЕЗЬЯНОК НА ДАЛЬНИХ ХОЛМАХ
-         */
         function updateBgMonkeys(dt) {
             for (const m of game.bgMonkeys) {
                 m.timer -= dt;
                 if (m.state === 'run') {
                     m.nx += m.dir * m.speed * dt;
                     m.phase += dt * 13;
-                    if (m.nx < 0.20) {
-                        m.nx = 0.20;
+                    if (m.nx < 0.22) {
+                        m.nx = 0.22;
                         m.dir = 1;
-                    } else if (m.nx > 0.80) {
-                        m.nx = 0.80;
+                    } else if (m.nx > 0.78) {
+                        m.nx = 0.78;
                         m.dir = -1;
                     }
                     if (m.timer <= 0) {
                         m.state = 'scratch';
-                        m.timer = 1.6 + Math.random() * 1.8;
+                        m.timer = 1.1 + Math.random() * 1.1;
                     }
                 } else {
-                    m.phase += dt * 4;
+                    m.phase += dt * 6;
                     if (m.timer <= 0) {
                         m.state = 'run';
                         if (Math.random() < 0.5) m.dir *= -1;
@@ -908,7 +844,6 @@
                 ctx.save();
                 ctx.translate(x, y);
 
-                // Мягкая тень на траве холма
                 ctx.fillStyle = 'rgba(15, 23, 12, 0.28)';
                 ctx.beginPath();
                 ctx.ellipse(0, 2 * m.scale, 18 * m.scale, 4.5 * m.scale, 0, 0, Math.PI * 2);
@@ -917,7 +852,6 @@
                 ctx.translate(0, hop);
                 ctx.scale(m.dir * m.scale, m.scale);
 
-                // Если загружены спрайты bgmonkey1.png / bgmonkey2.png — рисуем их
                 const monkeySprite = game.bgMonkeyImgs[m.imgIdx];
                 if (monkeySprite && monkeySprite.complete && monkeySprite.naturalWidth > 0) {
                     const targetH = 74;
@@ -929,7 +863,6 @@
                     continue;
                 }
 
-                // Запасная векторная обезьянка (с хвостом и чесанием затылка при остановке)
                 ctx.strokeStyle = '#4a3525';
                 ctx.lineWidth = 3.5;
                 ctx.lineCap = 'round';
@@ -993,43 +926,61 @@
             }
         }
 
-        /**
-         * ОТРИСОВКА ГЕРАКЛА ИЛИ ПОЛЬЗОВАТЕЛЬСКОГО ПЕРСОНАЖА
-         */
         function drawHeracles() {
             const groundY = H - 56;
             ctx.save();
             ctx.translate(player.x, groundY);
 
-            // Мягкая тень на траве под героем
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
+            const speedRatio = Math.min(1, Math.abs(player.vx || 0) / 520);
+            const isMoving = speedRatio > 0.04;
+            const stridePhase = player.walkCycle;
+            const idleBreath = Math.sin(game.time * 2.8) * 0.018;
+
+            // Живой пружинистый шаг при беге и мягкое дыхание в покое
+            const stepBounce = isMoving ? Math.abs(Math.sin(stridePhase)) * -10 * speedRatio : 0;
+            const stepSway = isMoving ? Math.sin(stridePhase * 2) * 0.032 * speedRatio : Math.sin(game.time * 1.9) * 0.01;
+            const catchDipY = Math.sin(player.catchSquash * Math.PI) * 8;
+
+            // Плавный 2.5D-поворот (без сплющивания в нитку при проходе через центр)
+            const rawFacing = player.visualFacing;
+            const sign = rawFacing >= 0 ? 1 : -1;
+            const turnAmount = Math.abs(rawFacing); // 0..1
+            const perspectiveScaleX = sign * (0.42 + 0.58 * turnAmount);
+            const turnLiftY = (1 - turnAmount) * -5;
+
+            // Динамическая тень на траве, реагирующая на шаг и разворот
+            const shadowScaleX = (0.78 + 0.22 * turnAmount) * (1 - Math.abs(stepBounce) * 0.015);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
             ctx.beginPath();
-            ctx.ellipse(0, 6, 56, 13, 0, 0, Math.PI * 2);
+            ctx.ellipse(0, 6, 56 * shadowScaleX, 13, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // Пружинистая анимация при беге и поимке яблока
-            const bobY = Math.abs(Math.sin(player.walkCycle)) * -8;
             const heroScale = 1.45;
-            const squashX = (1 + player.catchSquash * 0.12) * heroScale;
-            const squashY = (1 - player.catchSquash * 0.1) * heroScale;
-            const tiltAngle = Math.max(-0.14, Math.min(0.14, (player.vx || 0) * 0.00018));
+            const squashX = (1 + player.catchSquash * 0.08 - idleBreath * 0.4) * heroScale;
+            const squashY = (1 - player.catchSquash * 0.07 + idleBreath) * heroScale;
+            const forwardLean = Math.max(-0.13, Math.min(0.13, (player.vx || 0) * 0.00016));
+            const totalTilt = forwardLean + stepSway;
 
-            ctx.translate(0, bobY);
-            ctx.rotate(tiltAngle);
-            ctx.scale(player.visualFacing * squashX, squashY);
+            ctx.translate(0, stepBounce + catchDipY + turnLiftY);
+            ctx.rotate(totalTilt);
+            ctx.scale(perspectiveScaleX * squashX, squashY);
 
-            // Если загружен свой спрайт персонажа — рисуем его крупно с сохранением пропорций
             if (player.customImg && player.customImg.complete && player.customImg.naturalWidth > 0) {
                 const targetH = 175;
                 const ratio = (player.customImg.naturalWidth || 1) / (player.customImg.naturalHeight || 1);
                 const drawH = targetH;
                 const drawW = Math.min(230, Math.max(95, targetH * ratio));
+
+                // Мягкое тёплое закатное освещение сада, чтобы персонаж органично сидел в сцене
+                ctx.shadowColor = 'rgba(253, 224, 71, 0.28)';
+                ctx.shadowBlur = 14;
+                ctx.shadowOffsetY = -2;
+
                 ctx.drawImage(player.customImg, -drawW / 2 + 12, -drawH + 10, drawW, drawH);
                 ctx.restore();
                 return;
             }
 
-            // 1. Развевающийся алый античный плащ за спиной
             const capeWave = Math.sin(game.time * 7 + player.walkCycle) * 7;
             ctx.fillStyle = '#b91c1c';
             ctx.strokeStyle = '#7f1d1d';
@@ -1042,7 +993,6 @@
             ctx.fill();
             ctx.stroke();
 
-            // 2. Атлетичные ноги и греческие сандалии
             const legSwing = Math.sin(player.walkCycle) * 8;
             ctx.fillStyle = '#d99b66';
             ctx.strokeStyle = '#6b3e1d';
@@ -1067,7 +1017,6 @@
             ctx.lineTo(15 + legSwing * 0.5, -8);
             ctx.stroke();
 
-            // 3. Торс и белоснежный хитон с золотой каймой
             ctx.fillStyle = '#e0a472';
             ctx.strokeStyle = '#6b3e1d';
             ctx.lineWidth = 2;
@@ -1095,7 +1044,6 @@
             ctx.lineTo(22, -35);
             ctx.stroke();
 
-            // 4. Голова Геракла
             ctx.fillStyle = '#e0a472';
             ctx.strokeStyle = '#6b3e1d';
             ctx.lineWidth = 2;
@@ -1152,7 +1100,6 @@
                 ctx.restore();
             });
 
-            // 5. Руки, держащие античный горшок с Медузой Горгоной
             const potCenterX = 44;
             const potCenterY = -74;
 
@@ -1250,9 +1197,6 @@
             ctx.restore();
         }
 
-        /**
-         * ПАДАЮЩИЕ ПРЕДМЕТЫ (Уменьшены вдвое: Яблоки Гесперид, Амброзия, Молния Зевса)
-         */
         function spawnFallingItem() {
             const margin = Math.max(85, W * 0.11);
             const x = margin + Math.random() * (W - margin * 2);
@@ -1362,9 +1306,6 @@
             ctx.restore();
         }
 
-        /**
-         * ЧАСТИЦЫ И ВСПЛЫВАЮЩИЙ ТЕКСТ
-         */
         function spawnBurst(x, y, colors, count = 14) {
             for (let i = 0; i < count; i++) {
                 const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
@@ -1392,9 +1333,6 @@
             });
         }
 
-        /**
-         * ОБНОВЛЕНИЕ HUD И СЕРДЕЦ
-         */
         function syncHUD() {
             hudScore.textContent = game.applesCaught;
             if (game.applesCaught > game.highScore) {
@@ -1403,12 +1341,7 @@
             }
 
             if (game.combo >= 3) {
-                const mult = game.feverTimer > 0 ? 4 : 2;
-                hudCombo.textContent = `x${mult}`;
-                comboBadge.classList.remove('opacity-0', 'scale-90');
-                comboBadge.classList.add('opacity-100', 'scale-100');
-            } else if (game.feverTimer > 0) {
-                hudCombo.textContent = 'x2';
+                hudCombo.textContent = `${game.combo} 🔥`;
                 comboBadge.classList.remove('opacity-0', 'scale-90');
                 comboBadge.classList.add('opacity-100', 'scale-100');
             } else {
@@ -1425,19 +1358,8 @@
                     el.classList.add('opacity-30', 'scale-75');
                 }
             });
-
-            if (game.feverTimer > 0) {
-                feverBarWrap.classList.remove('hidden');
-                feverBarWrap.classList.add('flex');
-            } else {
-                feverBarWrap.classList.add('hidden');
-                feverBarWrap.classList.remove('flex');
-            }
         }
 
-        /**
-         * ЗАПУСК И ЗАВЕРШЕНИЕ ИГРЫ
-         */
         function startGame() {
             sfx.init();
             const prevHigh = game.highScore;
@@ -1447,7 +1369,6 @@
             game.speedLevel = 1;
             game.lives = 3;
             game.combo = 0;
-            game.feverTimer = 0;
             game.spawnTimer = 0.25;
             game.items = [];
             game.particles = [];
@@ -1472,7 +1393,7 @@
 
             const prevHigh = parseInt(menuOverlay.dataset.prevHigh || '0', 10);
             const caught = game.applesCaught;
-            savePlayerRecord(caught, game.score);
+            savePlayerRecord(caught);
 
             menuTitle.textContent = 'ИГРА ОКОНЧЕНА';
             menuSubtitle.textContent = 'Сад Гесперид ждёт нового испытания!';
@@ -1490,9 +1411,6 @@
             menuOverlay.classList.remove('hidden');
         }
 
-        /**
-         * ОБНОВЛЕНИЕ ЛОГИКИ И ИГРОВОЙ ЦИКЛ 60 FPS
-         */
         function update(dt) {
             game.time += dt;
             updateBgMonkeys(dt);
@@ -1506,11 +1424,6 @@
             }
 
             if (game.running) {
-                if (game.feverTimer > 0) {
-                    game.feverTimer = Math.max(0, game.feverTimer - dt);
-                    if (game.feverTimer === 0) syncHUD();
-                }
-
                 const moveSpeed = Math.max(560, W * 0.9);
                 if (keys.left) {
                     player.targetX -= moveSpeed * dt;
@@ -1569,12 +1482,11 @@
                         if (item.type === 'apple') {
                             game.combo += 1;
                             game.applesCaught += 1;
-                            const mult = (game.combo >= 3 ? 2 : 1) * (game.feverTimer > 0 ? 2 : 1);
-                            game.score += mult;
+                            game.score = game.applesCaught;
                             player.catchSquash = 1;
                             sfx.catchApple(game.combo);
                             spawnBurst(item.x, item.y, ['#fef08a', '#facc15', '#f59e0b'], 12);
-                            spawnPopup(item.x, item.y - 16, `+${mult}`, '#fde047');
+                            spawnPopup(item.x, item.y - 16, '+1', '#fde047');
 
                             const newLevel = Math.floor(game.applesCaught / 30) + 1;
                             if (newLevel > game.speedLevel) {
@@ -1585,12 +1497,12 @@
 
                             syncHUD();
                         } else if (item.type === 'ambrosia') {
-                            game.feverTimer = 7.5;
-                            if (game.lives < 3) game.lives += 1;
+                            const healed = game.lives < 3;
+                            if (healed) game.lives += 1;
                             player.catchSquash = 1;
                             sfx.catchAmbrosia();
                             spawnBurst(item.x, item.y, ['#6ee7b7', '#10b981', '#fef08a'], 18);
-                            spawnPopup(item.x, item.y - 18, 'АМБРОЗИЯ x2!', '#6ee7b7');
+                            spawnPopup(item.x, item.y - 18, healed ? 'АМБРОЗИЯ +❤️' : 'ПОЛНЫЕ ❤️', '#6ee7b7');
                             syncHUD();
                         } else {
                             game.lives -= 1;
@@ -1706,7 +1618,7 @@
         }
 
         window.addEventListener('pointerdown', (e) => {
-            if (e.target.closest('button') || e.target.closest('#menu-overlay')) return;
+            if (e.target.closest('button') || e.target.closest('#menu-overlay') || e.target.closest('#leaderboard-modal')) return;
             handlePointerMove(e.clientX);
         });
 
@@ -1738,6 +1650,40 @@
             sfx.enabled = !sfx.enabled;
             soundIcon.textContent = sfx.enabled ? '🔊' : '🔇';
         });
+
+        function openLeaderboardModal() {
+            renderLeaderboard();
+            leaderboardModal.classList.remove('hidden');
+            leaderboardModal.classList.add('flex');
+            fetchGoogleSheetLeaderboard();
+        }
+
+        function closeLeaderboardModal() {
+            leaderboardModal.classList.add('hidden');
+            leaderboardModal.classList.remove('flex');
+        }
+
+        leaderboardHudBtn.addEventListener('click', openLeaderboardModal);
+        openLeaderboardBtn.addEventListener('click', openLeaderboardModal);
+        refreshLeaderboardBtn.addEventListener('click', fetchGoogleSheetLeaderboard);
+        closeLeaderboardBtn.addEventListener('click', closeLeaderboardModal);
+        leaderboardModal.addEventListener('click', (e) => {
+            if (e.target === leaderboardModal) closeLeaderboardModal();
+        });
+
+        shareTgBtn.addEventListener('click', () => {
+            const text = `🍎 Я собрал ${game.applesCaught} золотых яблок в игре «Геракл: Сад Гесперид»! Мой рекорд: ${game.highScore}. Попробуй побить!`;
+            const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(text)}`;
+            if (tgApp && typeof tgApp.openTelegramLink === 'function') {
+                tgApp.openTelegramLink(shareUrl);
+            } else {
+                window.open(shareUrl, '_blank');
+            }
+        });
+
+        renderLeaderboard();
+        fetchGoogleSheetLeaderboard();
+        setInterval(fetchGoogleSheetLeaderboard, 20000);
 
         window.addEventListener('resize', resizeCanvas);
         window.addEventListener('load', () => {
