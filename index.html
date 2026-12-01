@@ -43,7 +43,7 @@
 
     <!-- Современный полупрозрачный HUD поверх игрового мира -->
     <div class="fixed top-0 inset-x-0 z-20 pointer-events-none p-3 sm:p-5 flex items-start justify-between gap-2">
-        <!-- Левый блок: Счет, Серия и Кнопка ручного щита -->
+        <!-- Левый блок: Счет, Серия и Индикатор активного щита -->
         <div class="flex flex-wrap items-center gap-2 sm:gap-3 pointer-events-auto">
             <div class="bg-slate-950/65 backdrop-blur-md border border-amber-300/40 rounded-2xl px-3.5 py-2 sm:px-5 sm:py-2.5 shadow-xl flex items-center gap-2.5">
                 <svg viewBox="0 0 36 36" class="w-7 h-7 sm:w-8 sm:h-8 drop-shadow-[0_0_8px_rgba(250,204,21,0.75)] shrink-0">
@@ -70,10 +70,10 @@
                 <div id="hud-combo" class="text-lg sm:text-2xl font-black text-white leading-none">3 🔥</div>
             </div>
 
-            <button id="shield-btn" type="button" class="hidden pointer-events-auto transition-all duration-200 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 active:scale-95 border-2 border-cyan-200 rounded-2xl px-3 py-2 shadow-[0_0_18px_rgba(56,189,248,0.65)] cursor-pointer text-left">
-                <div class="text-[10px] font-black uppercase text-cyan-100" id="hud-shield-label">🛡️ Щит готов</div>
-                <div id="hud-shield" class="text-sm sm:text-xl font-black text-white leading-none">ВКЛЮЧИТЬ</div>
-            </button>
+            <div id="shield-badge" class="hidden transition-all duration-200 bg-gradient-to-r from-cyan-500/90 to-blue-600/90 backdrop-blur-md border-2 border-cyan-200 rounded-2xl px-3 py-2 shadow-[0_0_18px_rgba(56,189,248,0.65)]">
+                <div class="text-[10px] font-black uppercase text-cyan-100">🛡️ Щит Зевса</div>
+                <div id="hud-shield" class="text-lg sm:text-2xl font-black text-white leading-none">5.0с</div>
+            </div>
         </div>
 
         <!-- Правый блок: Жизни, Рекорд, Рейтинг и Звук -->
@@ -105,7 +105,7 @@
                 ГЕРАКЛ: ЗОЛОТЫЕ ЯБЛОКИ
             </h1>
             <p id="menu-subtitle" class="text-xs sm:text-sm font-bold text-amber-100/80 mb-4 leading-relaxed">
-                Двигай героя влево и вправо, лови золотые яблоки 🍎 и амброзию 🧪, уклоняйся от молний ⚡! За серию из 50 яблок подряд даётся щит 🛡️ (максимум 1 в запасе) на 5 секунд.
+                Двигай героя влево и вправо, лови золотые яблоки 🍎 и амброзию 🧪, уклоняйся от молний ⚡! За каждые 25 яблок подряд (25, 50, 75...) автоматически включается щит 🛡️ на 5 секунд.
             </p>
 
             <!-- Выбор персонажа -->
@@ -273,8 +273,7 @@
         const hudScore = document.getElementById('hud-score');
         const hudCombo = document.getElementById('hud-combo');
         const comboBadge = document.getElementById('combo-badge');
-        const shieldBtn = document.getElementById('shield-btn');
-        const hudShieldLabel = document.getElementById('hud-shield-label');
+        const shieldBadge = document.getElementById('shield-badge');
         const hudShield = document.getElementById('hud-shield');
         const hudHigh = document.getElementById('hud-high');
         const menuOverlay = document.getElementById('menu-overlay');
@@ -325,8 +324,6 @@
             highScore: 0,
             lives: 3,
             combo: 0,
-            shieldStreak: 0,
-            shieldCharges: 0,
             shieldTime: 0,
             spawnTimer: 0.4,
             shakeTime: 0,
@@ -1347,17 +1344,10 @@
             }
 
             if (game.shieldTime > 0) {
-                shieldBtn.classList.remove('hidden', 'animate-pulse');
-                hudShieldLabel.textContent = '🛡️ Щит активен';
+                shieldBadge.classList.remove('hidden');
                 hudShield.textContent = `${game.shieldTime.toFixed(1)}с`;
-            } else if (game.shieldCharges > 0) {
-                shieldBtn.classList.remove('hidden');
-                shieldBtn.classList.add('animate-pulse');
-                hudShieldLabel.textContent = '🛡️ Щит готов (1/1)';
-                hudShield.textContent = 'ВКЛЮЧИТЬ';
             } else {
-                shieldBtn.classList.add('hidden');
-                shieldBtn.classList.remove('animate-pulse');
+                shieldBadge.classList.add('hidden');
             }
 
             heartEls.forEach((el, idx) => {
@@ -1381,8 +1371,6 @@
             game.speedLevel = 1;
             game.lives = 3;
             game.combo = 0;
-            game.shieldStreak = 0;
-            game.shieldCharges = 0;
             game.shieldTime = 0;
             game.spawnTimer = 0.25;
             game.items = [];
@@ -1426,26 +1414,12 @@
             menuOverlay.classList.remove('hidden');
         }
 
-        function activateManualShield() {
-            if (!game.running || game.shieldCharges <= 0 || game.shieldTime > 0) return;
-            game.shieldCharges = 0;
-            game.shieldStreak = 0;
-            game.shieldTime = 5.0;
-            sfx.catchAmbrosia();
-            spawnBurst(player.x, H - 140, ['#38bdf8', '#67e8f9', '#facc15', '#ffffff'], 28);
-            spawnPopup(W / 2, H * 0.28, '🛡️ ЩИТ ЗЕВСА АКТИВИРОВАН (5 СЕК)!', '#67e8f9');
-            syncHUD();
-        }
-
         function update(dt) {
             game.time += dt;
             updateBgMonkeys(dt);
 
             if (game.shieldTime > 0) {
                 game.shieldTime = Math.max(0, game.shieldTime - dt);
-                if (game.shieldTime === 0) {
-                    game.shieldStreak = 0;
-                }
                 syncHUD();
             }
 
@@ -1500,7 +1474,6 @@
                 game.spawnTimer = baseInterval * (0.75 + Math.random() * 0.5);
             }
 
-            // Исходная зона горшка в руках героя (как до добавления щита)
             const catchCenterX = player.x + player.visualFacing * 36;
             const catchCenterY = H - 150;
             const catchRadiusX = 64;
@@ -1533,16 +1506,12 @@
                         spawnBurst(item.x, item.y, ['#fef08a', '#facc15', '#f59e0b'], 12);
                         spawnPopup(item.x, item.y - 16, '+1', '#fde047');
 
-                        // Копим серию до 50 яблок только когда нет активного или готового щита
-                        if (game.shieldCharges === 0 && game.shieldTime <= 0) {
-                            game.shieldStreak += 1;
-                            if (game.shieldStreak >= 50) {
-                                game.shieldCharges = 1;
-                                game.shieldStreak = 0;
-                                sfx.catchAmbrosia();
-                                spawnBurst(player.x, H - 140, ['#38bdf8', '#67e8f9', '#facc15', '#ffffff'], 24);
-                                spawnPopup(W / 2, H * 0.28, '🛡️ ЩИТ ГОТОВ! НАЖМИ КНОПКУ', '#67e8f9');
-                            }
+                        // За каждые 25 яблок непрерывной серии (25, 50, 75...) активируется щит на 5 секунд
+                        if (game.combo > 0 && game.combo % 25 === 0) {
+                            game.shieldTime = 5.0;
+                            sfx.catchAmbrosia();
+                            spawnBurst(player.x, H - 140, ['#38bdf8', '#67e8f9', '#facc15', '#ffffff'], 28);
+                            spawnPopup(W / 2, H * 0.28, `🛡️ ЩИТ ЗЕВСА (5 СЕК) ЗА СЕРИЮ ${game.combo}!`, '#67e8f9');
                         }
 
                         const newLevel = Math.floor(game.applesCaught / 30) + 1;
@@ -1569,7 +1538,6 @@
                         } else {
                             game.lives -= 1;
                             game.combo = 0;
-                            game.shieldStreak = 0;
                             game.shakeTime = 0.28;
                             sfx.missOrZap();
                             spawnBurst(item.x, item.y, ['#ef4444', '#f97316', '#fef08a'], 18);
@@ -1594,7 +1562,6 @@
                         } else {
                             game.lives -= 1;
                             game.combo = 0;
-                            game.shieldStreak = 0;
                             game.shakeTime = 0.22;
                             sfx.missOrZap();
                             spawnBurst(item.x, H - 46, ['#f59e0b', '#78350f'], 8);
@@ -1701,21 +1668,6 @@
             if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D' || e.key === 'в' || e.key === 'В') {
                 keys.right = true;
             }
-            if (e.code === 'Space' || e.key === 's' || e.key === 'S' || e.key === 'ы' || e.key === 'Ы') {
-                if (game.running && game.shieldCharges > 0 && game.shieldTime <= 0) {
-                    e.preventDefault();
-                    activateManualShield();
-                }
-            }
-        });
-
-        shieldBtn.addEventListener('pointerdown', (e) => {
-            e.stopPropagation();
-            activateManualShield();
-        });
-        shieldBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            activateManualShield();
         });
 
         window.addEventListener('keyup', (e) => {
