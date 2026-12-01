@@ -1500,15 +1500,14 @@
                 game.spawnTimer = baseInterval * (0.75 + Math.random() * 0.5);
             }
 
-            // Широкий хитбокс по всему силуэту героя и горшка, чтобы яблоки не пролетали сквозь персонажа
-            const catchCenterX = player.x + player.visualFacing * 18;
-            const catchCenterY = H - 165;
-            const catchRadiusX = 88;
-            const catchRadiusY = 82;
+            // Исходная зона горшка в руках героя (как до добавления щита)
+            const catchCenterX = player.x + player.visualFacing * 36;
+            const catchCenterY = H - 150;
+            const catchRadiusX = 64;
+            const catchRadiusY = 46;
 
             for (let i = game.items.length - 1; i >= 0; i--) {
                 const item = game.items[i];
-                const prevItemY = item.y;
                 item.x += item.vx * dt;
                 item.y += item.vy * dt;
                 item.rot += item.rotSpeed * dt;
@@ -1521,13 +1520,10 @@
                     item.vx = -Math.abs(item.vx);
                 }
 
-                // Проверяем не только конечную точку кадра, но и середину траектории (защита от «проскакивания» на высокой скорости)
-                const midItemY = (prevItemY + item.y) * 0.5;
                 const dx = (item.x - catchCenterX) / (catchRadiusX + item.radius);
-                const dyEnd = (item.y - catchCenterY) / (catchRadiusY + item.radius);
-                const dyMid = (midItemY - catchCenterY) / (catchRadiusY + item.radius);
+                const dy = (item.y - catchCenterY) / (catchRadiusY + item.radius);
 
-                if ((dx * dx + dyEnd * dyEnd <= 1.0) || (dx * dx + dyMid * dyMid <= 1.0)) {
+                if (dx * dx + dy * dy <= 1.0) {
                     if (item.type === 'apple') {
                         game.combo += 1;
                         game.applesCaught += 1;
