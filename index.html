@@ -105,7 +105,7 @@
                 ГЕРАКЛ: ЗОЛОТЫЕ ЯБЛОКИ
             </h1>
             <p id="menu-subtitle" class="text-xs sm:text-sm font-bold text-amber-100/80 mb-4 leading-relaxed">
-                Двигай героя влево и вправо, лови золотые яблоки 🍎 и амброзию 🧪, уклоняйся от молний ⚡! За каждые 250 яблок подряд даётся заряд щита 🛡️ на 5 секунд.
+                Двигай героя влево и вправо, лови золотые яблоки 🍎 и амброзию 🧪, уклоняйся от молний ⚡! За серию из 50 яблок подряд даётся щит 🛡️ (максимум 1 в запасе) на 5 секунд.
             </p>
 
             <!-- Выбор персонажа -->
@@ -325,6 +325,7 @@
             highScore: 0,
             lives: 3,
             combo: 0,
+            shieldStreak: 0,
             shieldCharges: 0,
             shieldTime: 0,
             spawnTimer: 0.4,
@@ -1347,12 +1348,12 @@
 
             if (game.shieldTime > 0) {
                 shieldBtn.classList.remove('hidden', 'animate-pulse');
-                hudShieldLabel.textContent = game.shieldCharges > 0 ? `🛡️ Активен (+${game.shieldCharges})` : '🛡️ Щит активен';
+                hudShieldLabel.textContent = '🛡️ Щит активен';
                 hudShield.textContent = `${game.shieldTime.toFixed(1)}с`;
             } else if (game.shieldCharges > 0) {
                 shieldBtn.classList.remove('hidden');
                 shieldBtn.classList.add('animate-pulse');
-                hudShieldLabel.textContent = `🛡️ Зарядов: ${game.shieldCharges}`;
+                hudShieldLabel.textContent = '🛡️ Щит готов (1/1)';
                 hudShield.textContent = 'ВКЛЮЧИТЬ';
             } else {
                 shieldBtn.classList.add('hidden');
@@ -1380,6 +1381,7 @@
             game.speedLevel = 1;
             game.lives = 3;
             game.combo = 0;
+            game.shieldStreak = 0;
             game.shieldCharges = 0;
             game.shieldTime = 0;
             game.spawnTimer = 0.25;
@@ -1426,7 +1428,8 @@
 
         function activateManualShield() {
             if (!game.running || game.shieldCharges <= 0 || game.shieldTime > 0) return;
-            game.shieldCharges -= 1;
+            game.shieldCharges = 0;
+            game.shieldStreak = 0;
             game.shieldTime = 5.0;
             sfx.catchAmbrosia();
             spawnBurst(player.x, H - 140, ['#38bdf8', '#67e8f9', '#facc15', '#ffffff'], 28);
@@ -1440,6 +1443,9 @@
 
             if (game.shieldTime > 0) {
                 game.shieldTime = Math.max(0, game.shieldTime - dt);
+                if (game.shieldTime === 0) {
+                    game.shieldStreak = 0;
+                }
                 syncHUD();
             }
 
@@ -1526,12 +1532,16 @@
                         spawnBurst(item.x, item.y, ['#fef08a', '#facc15', '#f59e0b'], 12);
                         spawnPopup(item.x, item.y - 16, '+1', '#fde047');
 
-                        // За каждые 250 яблок подряд выдаём +1 заряд щита для ручной активации
-                        if (game.combo > 0 && game.combo % 250 === 0) {
-                            game.shieldCharges += 1;
-                            sfx.catchAmbrosia();
-                            spawnBurst(player.x, H - 140, ['#38bdf8', '#67e8f9', '#facc15', '#ffffff'], 24);
-                            spawnPopup(W / 2, H * 0.28, `🛡️ ЩИТ ДОСТУПЕН (${game.shieldCharges})! НАЖМИ КНОПКУ`, '#67e8f9');
+                        // Копим серию до 50 яблок только когда нет активного или готового щита
+                        if (game.shieldCharges === 0 && game.shieldTime <= 0) {
+                            game.shieldStreak += 1;
+                            if (game.shieldStreak >= 50) {
+                                game.shieldCharges = 1;
+                                game.shieldStreak = 0;
+                                sfx.catchAmbrosia();
+                                spawnBurst(player.x, H - 140, ['#38bdf8', '#67e8f9', '#facc15', '#ffffff'], 24);
+                                spawnPopup(W / 2, H * 0.28, '🛡️ ЩИТ ГОТОВ! НАЖМИ КНОПКУ', '#67e8f9');
+                            }
                         }
 
                         const newLevel = Math.floor(game.applesCaught / 30) + 1;
@@ -1558,6 +1568,7 @@
                         } else {
                             game.lives -= 1;
                             game.combo = 0;
+                            game.shieldStreak = 0;
                             game.shakeTime = 0.28;
                             sfx.missOrZap();
                             spawnBurst(item.x, item.y, ['#ef4444', '#f97316', '#fef08a'], 18);
@@ -1582,6 +1593,7 @@
                         } else {
                             game.lives -= 1;
                             game.combo = 0;
+                            game.shieldStreak = 0;
                             game.shakeTime = 0.22;
                             sfx.missOrZap();
                             spawnBurst(item.x, H - 46, ['#f59e0b', '#78350f'], 8);
