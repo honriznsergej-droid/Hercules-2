@@ -43,8 +43,8 @@
 
     <!-- Современный полупрозрачный HUD поверх игрового мира -->
     <div class="fixed top-0 inset-x-0 z-20 pointer-events-none p-3 sm:p-5 flex items-start justify-between gap-2">
-        <!-- Левый блок: Счет и Комбо -->
-        <div class="flex items-center gap-2 sm:gap-3 pointer-events-auto">
+        <!-- Левый блок: Счет, Серия и Кнопка ручного щита -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3 pointer-events-auto">
             <div class="bg-slate-950/65 backdrop-blur-md border border-amber-300/40 rounded-2xl px-3.5 py-2 sm:px-5 sm:py-2.5 shadow-xl flex items-center gap-2.5">
                 <svg viewBox="0 0 36 36" class="w-7 h-7 sm:w-8 sm:h-8 drop-shadow-[0_0_8px_rgba(250,204,21,0.75)] shrink-0">
                     <defs>
@@ -69,191 +69,126 @@
                 <div class="text-[10px] font-black uppercase text-amber-100">Серия</div>
                 <div id="hud-combo" class="text-lg sm:text-2xl font-black text-white leading-none">3 🔥</div>
             </div>
+
+            <button id="shield-btn" type="button" class="hidden pointer-events-auto transition-all duration-200 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 active:scale-95 border-2 border-cyan-200 rounded-2xl px-3 py-2 shadow-[0_0_18px_rgba(56,189,248,0.65)] cursor-pointer text-left">
+                <div class="text-[10px] font-black uppercase text-cyan-100" id="hud-shield-label">🛡️ Щит готов</div>
+                <div id="hud-shield" class="text-sm sm:text-xl font-black text-white leading-none">ВКЛЮЧИТЬ</div>
+            </button>
         </div>
 
-        <!-- Центральный блок: Жизни (3 золотых сердца) -->
-        <div class="bg-slate-950/65 backdrop-blur-md border border-amber-300/40 rounded-2xl px-3.5 py-2 sm:px-5 sm:py-2.5 shadow-xl flex items-center gap-1.5 sm:gap-2">
-            <span id="heart-0" class="text-xl sm:text-2xl transition-transform duration-300">❤️</span>
-            <span id="heart-1" class="text-xl sm:text-2xl transition-transform duration-300">❤️</span>
-            <span id="heart-2" class="text-xl sm:text-2xl transition-transform duration-300">❤️</span>
-        </div>
+        <!-- Правый блок: Жизни, Рекорд, Рейтинг и Звук -->
+        <div class="flex items-center gap-2 sm:gap-2.5 pointer-events-auto">
+            <div class="bg-slate-950/65 backdrop-blur-md border border-white/15 rounded-2xl px-2.5 py-2 sm:px-3.5 shadow-xl flex items-center gap-1 text-base sm:text-xl">
+                <span id="heart-0" class="transition-all duration-200">❤️</span>
+                <span id="heart-1" class="transition-all duration-200">❤️</span>
+                <span id="heart-2" class="transition-all duration-200">❤️</span>
+            </div>
 
-        <!-- Правый блок: Рекорд, Рейтинг и Звук -->
-        <div class="flex items-center gap-2 pointer-events-auto">
-            <button id="leaderboard-hud-btn" class="bg-slate-950/65 hover:bg-slate-900/80 backdrop-blur-md border border-amber-300/40 rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 shadow-xl flex items-center gap-2 transition active:scale-95 cursor-pointer">
-                <span class="text-xl">🏆</span>
-                <div class="text-left">
-                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-200/80">Топ</div>
-                    <div id="hud-high" class="text-base sm:text-xl font-black text-emerald-300 leading-none">0</div>
-                </div>
+            <button id="leaderboard-hud-btn" type="button" class="bg-slate-950/65 hover:bg-slate-900/85 active:scale-95 backdrop-blur-md border border-amber-300/40 rounded-2xl px-3 py-2 shadow-xl text-right cursor-pointer transition">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-200/80">🏆 Рекорд</div>
+                <div id="hud-high" class="text-base sm:text-xl font-black text-amber-300 leading-none">0</div>
             </button>
 
-            <button id="sound-btn" class="bg-slate-950/65 hover:bg-slate-900/80 backdrop-blur-md border border-amber-300/40 rounded-2xl p-2.5 sm:p-3 text-xl sm:text-2xl shadow-xl transition active:scale-95 cursor-pointer">
+            <button id="sound-btn" type="button" class="w-10 h-11 sm:w-11 sm:h-12 bg-slate-950/65 hover:bg-slate-900/85 active:scale-95 backdrop-blur-md border border-white/20 rounded-2xl flex items-center justify-center text-lg sm:text-xl shadow-xl cursor-pointer transition" title="Звук">
                 <span id="sound-icon">🔊</span>
             </button>
         </div>
     </div>
 
-    <!-- Стартовый / Финальный оверлей -->
-    <div id="menu-overlay" class="fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="bg-gradient-to-b from-slate-900/95 via-indigo-950/95 to-slate-950/95 border-2 border-amber-300/70 rounded-[2rem] p-5 sm:p-7 max-w-md w-full text-center shadow-2xl max-h-[94vh] overflow-y-auto">
-            <div class="flex items-center justify-center gap-2 text-4xl sm:text-5xl mb-1.5 drop-shadow-lg">
-                <span>🏛️</span>
-                <svg viewBox="0 0 36 36" class="w-10 h-10 sm:w-12 sm:h-12 drop-shadow-[0_0_12px_rgba(250,204,21,0.85)]">
-                    <defs>
-                        <radialGradient id="titleGoldApple" cx="35%" cy="30%" r="70%">
-                            <stop offset="0%" stop-color="#fef9c3"/>
-                            <stop offset="45%" stop-color="#facc15"/>
-                            <stop offset="100%" stop-color="#b45309"/>
-                        </radialGradient>
-                    </defs>
-                    <path d="M18 9 Q20 4 24 3" stroke="#78350f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-                    <ellipse cx="24" cy="6" rx="4.5" ry="2.2" transform="rotate(-25 24 6)" fill="#22c55e"/>
-                    <circle cx="18" cy="20" r="11.5" fill="url(#titleGoldApple)" stroke="#78350f" stroke-width="1.5"/>
-                    <ellipse cx="14" cy="15" rx="3.2" ry="1.8" transform="rotate(-35 14 15)" fill="#ffffff" opacity="0.8"/>
-                </svg>
-                <span>🏺</span>
+    <!-- Стартовое и финальное окно -->
+    <div id="menu-overlay" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-md">
+        <div class="w-full max-w-md bg-gradient-to-b from-slate-900/95 to-indigo-950/95 border-2 border-amber-300/50 rounded-3xl p-5 sm:p-7 text-center text-white shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div class="inline-block px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/40 text-amber-300 text-[11px] font-black uppercase tracking-widest mb-2">
+                Сад Гесперид
             </div>
-            <h1 id="menu-title" class="antique-font text-2xl sm:text-3xl font-black bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 bg-clip-text text-transparent mb-1.5">
-                ГЕРАКЛ: САД ГЕСПЕРИД
+            <h1 id="menu-title" class="antique-font text-2xl sm:text-3xl font-black text-amber-300 mb-1.5">
+                ГЕРАКЛ: ЗОЛОТЫЕ ЯБЛОКИ
             </h1>
-            <p id="menu-subtitle" class="text-amber-100/90 text-xs sm:text-sm font-bold leading-relaxed mb-4">
-                Двигай Геракла пальцем, мышкой или стрелками <span class="text-amber-300">← →</span> и лови золотые яблоки в античный горшок с Медузой!
+            <p id="menu-subtitle" class="text-xs sm:text-sm font-bold text-amber-100/80 mb-4 leading-relaxed">
+                Двигай героя влево и вправо, лови золотые яблоки 🍎 и амброзию 🧪, уклоняйся от молний ⚡! За каждые 250 яблок подряд даётся заряд щита 🛡️ на 5 секунд.
             </p>
 
-            <!-- Подсказка по предметам -->
-            <div class="grid grid-cols-3 gap-2 mb-4 text-xs font-extrabold">
-                <div class="bg-white/5 border border-amber-400/30 rounded-2xl p-2">
-                    <svg viewBox="0 0 36 36" class="w-7 h-7 mx-auto mb-1 drop-shadow-[0_0_8px_rgba(250,204,21,0.75)]">
-                        <defs>
-                            <radialGradient id="cardGoldApple" cx="35%" cy="30%" r="70%">
-                                <stop offset="0%" stop-color="#fef9c3"/>
-                                <stop offset="45%" stop-color="#facc15"/>
-                                <stop offset="100%" stop-color="#b45309"/>
-                            </radialGradient>
-                        </defs>
-                        <path d="M18 9 Q20 4 24 3" stroke="#78350f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-                        <ellipse cx="24" cy="6" rx="4.5" ry="2.2" transform="rotate(-25 24 6)" fill="#22c55e"/>
-                        <circle cx="18" cy="20" r="11.5" fill="url(#cardGoldApple)" stroke="#78350f" stroke-width="1.5"/>
-                        <ellipse cx="14" cy="15" rx="3.2" ry="1.8" transform="rotate(-35 14 15)" fill="#ffffff" opacity="0.8"/>
-                    </svg>
-                    <div class="text-amber-300">Яблоко</div>
-                    <div class="text-[11px] text-slate-300">+1 яблоко</div>
-                </div>
-                <div class="bg-white/5 border border-emerald-400/30 rounded-2xl p-2">
-                    <div class="text-xl mb-1">🍯</div>
-                    <div class="text-emerald-300">Амброзия</div>
-                    <div class="text-[11px] text-slate-300">+1 ❤️ жизнь</div>
-                </div>
-                <div class="bg-white/5 border border-rose-400/30 rounded-2xl p-2">
-                    <div class="text-xl mb-1">⚡</div>
-                    <div class="text-rose-400">Молния</div>
-                    <div class="text-[11px] text-slate-300">Не ловить!</div>
-                </div>
+            <!-- Выбор персонажа -->
+            <div class="grid grid-cols-2 gap-2.5 mb-4">
+                <button type="button" data-char="heracles" class="char-select-btn flex flex-col items-center justify-center gap-1 p-2 rounded-2xl bg-amber-400/20 border-2 border-amber-300 text-amber-200 shadow-lg transition cursor-pointer">
+                    <img id="preview-heracles" src="hero.png" alt="Геракл" class="w-14 h-14 object-contain hidden" />
+                    <span id="fallback-heracles" class="text-3xl">🏛️</span>
+                    <span class="text-xs font-black">Геракл</span>
+                </button>
+                <button type="button" data-char="monkey" class="char-select-btn flex flex-col items-center justify-center gap-1 p-2 rounded-2xl bg-white/5 border-2 border-white/15 hover:border-amber-300/50 text-slate-300 transition cursor-pointer">
+                    <img id="preview-monkey" src="heromonkey.png" alt="Обезьянка" class="w-14 h-14 object-contain hidden" />
+                    <span id="fallback-monkey" class="text-3xl">🐵</span>
+                    <span class="text-xs font-black">Обезьянка</span>
+                </button>
             </div>
 
-            <!-- Выбор персонажа из GitHub (hero.png / heromonkey.png) -->
-            <div class="mb-4">
-                <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-200/80 mb-1.5">Выбери героя</div>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <button type="button" id="char-btn-heracles" data-char="heracles" class="char-select-btn flex flex-col items-center justify-center gap-1 p-2 rounded-2xl bg-amber-400/20 border-2 border-amber-300 text-amber-200 shadow-lg transition cursor-pointer">
-                        <div class="w-11 h-11 rounded-xl bg-slate-950/60 border border-amber-300/40 flex items-center justify-center overflow-hidden">
-                            <img id="preview-heracles" src="hero.png" alt="Геракл" fetchpriority="high" decoding="sync" class="w-full h-full object-contain">
-                            <span id="fallback-heracles" class="text-2xl hidden">🏛️</span>
-                        </div>
-                        <span class="text-xs font-black tracking-wide">Геракл</span>
-                    </button>
-
-                    <button type="button" id="char-btn-monkey" data-char="monkey" class="char-select-btn flex flex-col items-center justify-center gap-1 p-2 rounded-2xl bg-white/5 border-2 border-white/15 hover:border-amber-300/50 text-slate-300 transition cursor-pointer">
-                        <div class="w-11 h-11 rounded-xl bg-slate-950/60 border border-amber-300/40 flex items-center justify-center overflow-hidden">
-                            <img id="preview-monkey" src="heromonkey.png" alt="Геракл обезьяна" fetchpriority="high" decoding="sync" class="w-full h-full object-contain">
-                            <span id="fallback-monkey" class="text-2xl hidden">🐵</span>
-                        </div>
-                        <span class="text-xs font-black tracking-wide">Геракл обезьяна</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Профиль игрока (автоматически из Telegram или ввод ника) -->
-            <div class="mb-4 bg-white/5 border border-amber-300/30 rounded-2xl p-2.5 flex items-center justify-between gap-2 text-left">
+            <!-- Профиль игрока и переход в рейтинг -->
+            <div class="flex items-center justify-between gap-2 bg-white/5 border border-amber-300/30 rounded-2xl px-3 py-2 mb-4 text-left">
                 <div class="flex items-center gap-2 min-w-0 flex-1">
-                    <span id="tg-badge-icon" class="text-lg shrink-0">👤</span>
+                    <span id="tg-badge-icon" class="text-lg">👤</span>
                     <div class="min-w-0 flex-1">
-                        <div id="tg-status-label" class="text-[10px] font-extrabold uppercase tracking-wider text-amber-200/70">Игрок в рейтинге</div>
-                        <input id="player-name-input" type="text" maxlength="24" placeholder="Введи свой ник..." class="w-full bg-transparent text-xs sm:text-sm font-black text-amber-200 focus:outline-none border-b border-transparent focus:border-amber-400">
+                        <div id="tg-status-label" class="text-[10px] font-extrabold uppercase tracking-wider text-amber-200/75">Имя в рейтинге</div>
+                        <input id="player-name-input" type="text" maxlength="24" class="w-full bg-transparent text-xs sm:text-sm font-black text-amber-300 outline-none select-text" placeholder="Герой Олимпа" />
                     </div>
                 </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" id="reset-my-score-btn" title="Обнулить мой рекорд" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-rose-200 text-xs font-black transition cursor-pointer">
-                        ↺ 0
-                    </button>
-                    <button type="button" id="open-leaderboard-btn" class="px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/50 text-amber-200 text-xs font-black transition cursor-pointer">
-                        🏆 Рейтинг
-                    </button>
-                </div>
+                <button id="open-leaderboard-btn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/50 text-amber-200 text-xs font-black cursor-pointer shrink-0 transition">
+                    🏆 Рейтинг
+                </button>
             </div>
 
-            <!-- Блок результатов игры -->
-            <div id="gameover-stats" class="hidden bg-amber-950/50 border border-amber-400/40 rounded-2xl p-3.5 mb-4">
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <div class="text-[11px] font-bold uppercase text-amber-200/70">Собрано</div>
-                        <div id="final-score" class="text-3xl font-black text-amber-300">0</div>
+            <!-- Статистика раунда (показывается после проигрыша) -->
+            <div id="gameover-stats" class="hidden bg-white/5 border border-white/15 rounded-2xl p-3.5 mb-4">
+                <div class="grid grid-cols-2 gap-2 text-center">
+                    <div class="bg-slate-950/60 rounded-xl p-2.5">
+                        <div class="text-[10px] font-extrabold uppercase text-amber-200/70">Собрано яблок</div>
+                        <div id="final-score" class="text-2xl font-black text-amber-300">0</div>
                     </div>
-                    <div>
-                        <div class="text-[11px] font-bold uppercase text-amber-200/70">Рекорд</div>
-                        <div id="final-high" class="text-3xl font-black text-emerald-300">0</div>
+                    <div class="bg-slate-950/60 rounded-xl p-2.5">
+                        <div class="text-[10px] font-extrabold uppercase text-amber-200/70">Рекорд в рейтинге</div>
+                        <div id="final-high" class="text-2xl font-black text-emerald-300">0</div>
                     </div>
                 </div>
                 <div id="new-record-tag" class="hidden mt-2.5 inline-block px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider">
-                    🏆 Новый рекорд!
+                    🏆 Новый личный рекорд!
                 </div>
-                <button type="button" id="share-tg-btn" class="mt-3 w-full py-2.5 px-4 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 text-xs sm:text-sm font-black flex items-center justify-center gap-2 transition cursor-pointer">
+                <button id="share-tg-btn" type="button" class="mt-3 w-full py-2.5 px-4 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 text-xs sm:text-sm font-black flex items-center justify-center gap-2 cursor-pointer transition">
                     <span>📢</span>
                     <span>Поделиться рекордом в Telegram</span>
                 </button>
             </div>
 
-            <button id="play-btn" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:to-yellow-400 active:translate-y-0.5 text-slate-950 antique-font font-black text-xl sm:text-2xl border-b-4 border-amber-700 shadow-xl transition cursor-pointer">
+            <button id="play-btn" type="button" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-500 hover:brightness-105 active:scale-98 text-slate-950 antique-font font-black text-xl shadow-xl cursor-pointer transition">
                 ИГРАТЬ
             </button>
         </div>
     </div>
 
-    <!-- Модальное окно глобального рейтинга игроков -->
-    <div id="leaderboard-modal" class="fixed inset-0 z-40 hidden bg-slate-950/75 backdrop-blur-md items-center justify-center p-4">
-        <div class="bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-950 border-2 border-amber-300/70 rounded-[2rem] p-5 sm:p-6 max-w-md w-full shadow-2xl flex flex-col max-h-[85vh]">
-            <div class="flex items-center justify-between mb-2">
-                <div class="flex items-center gap-2">
-                    <span class="text-2xl">🏆</span>
-                    <h2 class="antique-font text-xl sm:text-2xl font-black text-amber-300">РЕЙТИНГ ОЛИМПА</h2>
-                </div>
+    <!-- Модальное окно таблицы рейтинга -->
+    <div id="leaderboard-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md">
+        <div class="w-full max-w-md bg-gradient-to-b from-slate-900 to-indigo-950 border-2 border-amber-300/50 rounded-3xl p-5 text-white shadow-2xl">
+            <div class="flex items-center justify-between mb-1">
+                <h2 class="antique-font text-xl font-black text-amber-300">🏆 ТАБЛИЦА РЕКОРДОВ</h2>
                 <div class="flex items-center gap-1.5">
-                    <button type="button" id="refresh-leaderboard-btn" title="Обновить таблицу" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-amber-200 font-black flex items-center justify-center transition cursor-pointer">
+                    <button id="reset-my-score-btn" type="button" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-black text-amber-200 cursor-pointer" title="Сбросить локальный счёт">
+                        ↺ 0
+                    </button>
+                    <button id="refresh-leaderboard-btn" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-amber-300 font-black cursor-pointer" title="Обновить">
                         ↻
                     </button>
-                    <button type="button" id="close-leaderboard-btn" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-amber-200 font-black flex items-center justify-center transition cursor-pointer">
+                    <button id="close-leaderboard-btn" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-black cursor-pointer" title="Закрыть">
                         ✕
                     </button>
                 </div>
             </div>
-            <p class="text-[11px] font-bold text-amber-100/75 mb-2">
-                Лучшие собиратели золотых яблок Гесперид (ник и рекорд)
-            </p>
-            <div id="leaderboard-sync-status" class="text-[10px] font-extrabold tracking-wide text-emerald-300/80 mb-2">
-                ● Загрузка рейтинга...
-            </div>
-            <div id="leaderboard-list" class="flex-1 overflow-y-auto space-y-2 pr-1">
-                <div class="text-center text-xs font-bold text-amber-200/70 py-8">Загрузка таблицы рекордов...</div>
-            </div>
+            <div id="leaderboard-sync-status" class="text-[10px] font-extrabold tracking-wide text-sky-300 mb-2">● Загрузка рейтинга...</div>
+            <div id="leaderboard-list" class="max-h-[55vh] overflow-y-auto space-y-2 pr-1"></div>
         </div>
     </div>
 
     <script>
         /**
          * =========================================================================
-         * ССЫЛКА НА GOOGLE APPS SCRIPT (ваша подключенная Google Таблица)
-         * И ССЫЛКА НА ВАШЕГО TELEGRAM-БОТА (например: 'https://t.me/your_bot_name')
+         * ССЫЛКА НА GOOGLE APPS SCRIPT И ЮЗЕРНЕЙМ TELEGRAM-БОТА
          * =========================================================================
          */
         const GOOGLE_SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbweR7iJaHcgD2My8FgyI2HFxrXDCMlbScyoi_x7K2Pnl_opf3EzVgxiQtyk9Oi7jJkA/exec';
@@ -338,6 +273,9 @@
         const hudScore = document.getElementById('hud-score');
         const hudCombo = document.getElementById('hud-combo');
         const comboBadge = document.getElementById('combo-badge');
+        const shieldBtn = document.getElementById('shield-btn');
+        const hudShieldLabel = document.getElementById('hud-shield-label');
+        const hudShield = document.getElementById('hud-shield');
         const hudHigh = document.getElementById('hud-high');
         const menuOverlay = document.getElementById('menu-overlay');
         const menuTitle = document.getElementById('menu-title');
@@ -387,6 +325,8 @@
             highScore: 0,
             lives: 3,
             combo: 0,
+            shieldCharges: 0,
+            shieldTime: 0,
             spawnTimer: 0.4,
             shakeTime: 0,
             time: 0,
@@ -466,7 +406,6 @@
         function syncMyRecordFromLeaderboard() {
             const myEntry = leaderboardEntries.find((item) => item.id === playerProfile.id);
             const tableBest = myEntry ? Number(myEntry.apples || 0) : 0;
-            // Приоритет у Google Таблицы: если там строка удалена или изменена, берём значение из таблицы
             game.highScore = tableBest;
             hudHigh.textContent = game.highScore;
             if (finalHighEl) finalHighEl.textContent = game.highScore;
@@ -490,21 +429,6 @@
                 }
             });
             leaderboardEntries = Array.from(byId.values()).sort((a, b) => b.apples - a.apples);
-            syncMyRecordFromLeaderboard();
-        }
-
-        function upsertLocalRecord(record) {
-            const idx = leaderboardEntries.findIndex((item) => item.id === record.id);
-            if (idx >= 0) {
-                leaderboardEntries[idx] = {
-                    ...leaderboardEntries[idx],
-                    ...record,
-                    apples: Math.max(Number(leaderboardEntries[idx].apples || 0), Number(record.apples || 0))
-                };
-            } else {
-                leaderboardEntries.push(record);
-            }
-            leaderboardEntries.sort((a, b) => b.apples - a.apples);
             syncMyRecordFromLeaderboard();
         }
 
@@ -708,7 +632,6 @@
 
         hudHigh.textContent = game.highScore;
 
-        // Параллельная предзагрузка спрайтов персонажей, фона и обезьянок из GitHub
         function loadFirstAvailableImage(candidates, onSuccess) {
             let resolved = false;
             candidates.forEach((src) => {
@@ -976,24 +899,42 @@
             ctx.save();
             ctx.translate(player.x, groundY);
 
+            // Мягкое синее свечение вокруг героя без жёстких кругов и обводок
+            if (game.shieldTime > 0) {
+                const isExpiring = game.shieldTime < 1.3;
+                const blinkAlpha = isExpiring ? (0.45 + 0.45 * Math.sin(game.time * 24)) : 1;
+                const pulseR = 135 + Math.sin(game.time * 6) * 8;
+
+                ctx.save();
+                ctx.globalAlpha = blinkAlpha;
+                const glowGrad = ctx.createRadialGradient(0, -95, 10, 0, -95, pulseR);
+                glowGrad.addColorStop(0, 'rgba(96, 165, 250, 0.55)');
+                glowGrad.addColorStop(0.45, 'rgba(56, 189, 248, 0.28)');
+                glowGrad.addColorStop(0.75, 'rgba(37, 99, 235, 0.12)');
+                glowGrad.addColorStop(1, 'rgba(37, 99, 235, 0)');
+
+                ctx.fillStyle = glowGrad;
+                ctx.beginPath();
+                ctx.arc(0, -95, pulseR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
             const speedRatio = Math.min(1, Math.abs(player.vx || 0) / 520);
             const isMoving = speedRatio > 0.04;
             const stridePhase = player.walkCycle;
             const idleBreath = Math.sin(game.time * 2.8) * 0.018;
 
-            // Живой пружинистый шаг при беге и мягкое дыхание в покое
             const stepBounce = isMoving ? Math.abs(Math.sin(stridePhase)) * -10 * speedRatio : 0;
             const stepSway = isMoving ? Math.sin(stridePhase * 2) * 0.032 * speedRatio : Math.sin(game.time * 1.9) * 0.01;
             const catchDipY = Math.sin(player.catchSquash * Math.PI) * 8;
 
-            // Плавный 2.5D-поворот (без сплющивания в нитку при проходе через центр)
             const rawFacing = player.visualFacing;
             const sign = rawFacing >= 0 ? 1 : -1;
-            const turnAmount = Math.abs(rawFacing); // 0..1
+            const turnAmount = Math.abs(rawFacing);
             const perspectiveScaleX = sign * (0.42 + 0.58 * turnAmount);
             const turnLiftY = (1 - turnAmount) * -5;
 
-            // Динамическая тень на траве, реагирующая на шаг и разворот
             const shadowScaleX = (0.78 + 0.22 * turnAmount) * (1 - Math.abs(stepBounce) * 0.015);
             ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
             ctx.beginPath();
@@ -1016,14 +957,24 @@
                 const drawH = targetH;
                 const drawW = Math.min(230, Math.max(95, targetH * ratio));
 
-                // Мягкое тёплое закатное освещение сада, чтобы персонаж органично сидел в сцене
-                ctx.shadowColor = 'rgba(253, 224, 71, 0.28)';
-                ctx.shadowBlur = 14;
-                ctx.shadowOffsetY = -2;
+                if (game.shieldTime > 0) {
+                    ctx.shadowColor = '#38bdf8';
+                    ctx.shadowBlur = 34;
+                    ctx.shadowOffsetY = 0;
+                } else {
+                    ctx.shadowColor = 'rgba(253, 224, 71, 0.28)';
+                    ctx.shadowBlur = 14;
+                    ctx.shadowOffsetY = -2;
+                }
 
                 ctx.drawImage(player.customImg, -drawW / 2 + 12, -drawH + 10, drawW, drawH);
                 ctx.restore();
                 return;
+            }
+
+            if (game.shieldTime > 0) {
+                ctx.shadowColor = '#38bdf8';
+                ctx.shadowBlur = 28;
             }
 
             const capeWave = Math.sin(game.time * 7 + player.walkCycle) * 7;
@@ -1394,7 +1345,22 @@
                 comboBadge.classList.remove('opacity-100', 'scale-100');
             }
 
+            if (game.shieldTime > 0) {
+                shieldBtn.classList.remove('hidden', 'animate-pulse');
+                hudShieldLabel.textContent = game.shieldCharges > 0 ? `🛡️ Активен (+${game.shieldCharges})` : '🛡️ Щит активен';
+                hudShield.textContent = `${game.shieldTime.toFixed(1)}с`;
+            } else if (game.shieldCharges > 0) {
+                shieldBtn.classList.remove('hidden');
+                shieldBtn.classList.add('animate-pulse');
+                hudShieldLabel.textContent = `🛡️ Зарядов: ${game.shieldCharges}`;
+                hudShield.textContent = 'ВКЛЮЧИТЬ';
+            } else {
+                shieldBtn.classList.add('hidden');
+                shieldBtn.classList.remove('animate-pulse');
+            }
+
             heartEls.forEach((el, idx) => {
+                if (!el) return;
                 if (idx < game.lives) {
                     el.textContent = '❤️';
                     el.classList.remove('opacity-30', 'scale-75');
@@ -1414,6 +1380,8 @@
             game.speedLevel = 1;
             game.lives = 3;
             game.combo = 0;
+            game.shieldCharges = 0;
+            game.shieldTime = 0;
             game.spawnTimer = 0.25;
             game.items = [];
             game.particles = [];
@@ -1456,99 +1424,137 @@
             menuOverlay.classList.remove('hidden');
         }
 
+        function activateManualShield() {
+            if (!game.running || game.shieldCharges <= 0 || game.shieldTime > 0) return;
+            game.shieldCharges -= 1;
+            game.shieldTime = 5.0;
+            sfx.catchAmbrosia();
+            spawnBurst(player.x, H - 140, ['#38bdf8', '#67e8f9', '#facc15', '#ffffff'], 28);
+            spawnPopup(W / 2, H * 0.28, '🛡️ ЩИТ ЗЕВСА АКТИВИРОВАН (5 СЕК)!', '#67e8f9');
+            syncHUD();
+        }
+
         function update(dt) {
             game.time += dt;
             updateBgMonkeys(dt);
+
+            if (game.shieldTime > 0) {
+                game.shieldTime = Math.max(0, game.shieldTime - dt);
+                syncHUD();
+            }
 
             if (game.shakeTime > 0) {
                 game.shakeTime = Math.max(0, game.shakeTime - dt);
             }
 
             if (player.catchSquash > 0) {
-                player.catchSquash = Math.max(0, player.catchSquash - dt * 4.5);
+                player.catchSquash = Math.max(0, player.catchSquash - dt * 5);
             }
 
-            if (game.running) {
-                const moveSpeed = Math.max(560, W * 0.9);
-                if (keys.left) {
-                    player.targetX -= moveSpeed * dt;
+            for (let i = game.particles.length - 1; i >= 0; i--) {
+                const p = game.particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 260 * dt;
+                p.life -= dt;
+                if (p.life <= 0) game.particles.splice(i, 1);
+            }
+
+            for (let i = game.popups.length - 1; i >= 0; i--) {
+                const pop = game.popups[i];
+                pop.y -= 48 * dt;
+                pop.life -= dt;
+                if (pop.life <= 0) game.popups.splice(i, 1);
+            }
+
+            if (!game.running) return;
+
+            const moveSpeed = 760;
+            if (keys.left && !keys.right) {
+                player.targetX = Math.max(85, player.targetX - moveSpeed * dt);
+            } else if (keys.right && !keys.left) {
+                player.targetX = Math.min(W - 85, player.targetX + moveSpeed * dt);
+            }
+
+            const prevX = player.x;
+            const lerpFactor = 1 - Math.exp(-18 * dt);
+            player.x += (player.targetX - player.x) * lerpFactor;
+            player.vx = (player.x - prevX) / Math.max(0.0001, dt);
+
+            if (Math.abs(player.vx) > 25) {
+                player.facing = player.vx > 0 ? 1 : -1;
+                player.walkCycle += Math.abs(player.vx) * 0.022 * dt;
+            }
+            player.visualFacing += (player.facing - player.visualFacing) * Math.min(1, dt * 14);
+
+            game.spawnTimer -= dt;
+            if (game.spawnTimer <= 0) {
+                spawnFallingItem();
+                const baseInterval = Math.max(0.28, 0.78 - (game.speedLevel - 1) * 0.06);
+                game.spawnTimer = baseInterval * (0.75 + Math.random() * 0.5);
+            }
+
+            const catchCenterX = player.x + player.visualFacing * 36;
+            const catchCenterY = H - 150;
+            const catchRadiusX = 64;
+            const catchRadiusY = 46;
+
+            for (let i = game.items.length - 1; i >= 0; i--) {
+                const item = game.items[i];
+                item.x += item.vx * dt;
+                item.y += item.vy * dt;
+                item.rot += item.rotSpeed * dt;
+
+                if (item.x < 45) {
+                    item.x = 45;
+                    item.vx = Math.abs(item.vx);
+                } else if (item.x > W - 45) {
+                    item.x = W - 45;
+                    item.vx = -Math.abs(item.vx);
                 }
-                if (keys.right) {
-                    player.targetX += moveSpeed * dt;
-                }
-                player.targetX = Math.max(85, Math.min(W - 85, player.targetX));
 
-                const diffX = player.targetX - player.x;
-                const desiredVx = diffX * 14;
-                player.vx += (desiredVx - player.vx) * Math.min(1, dt * 22);
-                player.x += player.vx * dt;
+                const dx = (item.x - catchCenterX) / catchRadiusX;
+                const dy = (item.y - catchCenterY) / catchRadiusY;
 
-                if (Math.abs(diffX) > 12) {
-                    player.facing = diffX > 0 ? 1 : -1;
-                }
+                if (dx * dx + dy * dy <= 1.0) {
+                    if (item.type === 'apple') {
+                        game.combo += 1;
+                        game.applesCaught += 1;
+                        game.score = game.applesCaught;
+                        player.catchSquash = 1;
+                        sfx.catchApple(game.combo);
+                        spawnBurst(item.x, item.y, ['#fef08a', '#facc15', '#f59e0b'], 12);
+                        spawnPopup(item.x, item.y - 16, '+1', '#fde047');
 
-                player.visualFacing += (player.facing - player.visualFacing) * Math.min(1, dt * 18);
-                if (Math.abs(player.visualFacing) < 0.08) {
-                    player.visualFacing = player.facing >= 0 ? 0.08 : -0.08;
-                }
-
-                if (Math.abs(player.vx) > 18) {
-                    player.walkCycle += Math.abs(player.vx) * dt * 0.075;
-                } else {
-                    player.walkCycle *= Math.max(0, 1 - dt * 10);
-                }
-
-                game.spawnTimer -= dt;
-                if (game.spawnTimer <= 0) {
-                    spawnFallingItem();
-                    const interval = Math.max(0.28, 0.92 - (game.speedLevel - 1) * 0.11);
-                    game.spawnTimer = interval * (0.85 + Math.random() * 0.3);
-                }
-
-                const catchX = player.x + (player.customImg ? 0 : player.visualFacing * 56);
-                const catchY = H - 155;
-                const catchRadiusX = 64;
-                const catchRadiusY = 44;
-
-                for (let i = game.items.length - 1; i >= 0; i--) {
-                    const item = game.items[i];
-                    item.x += item.vx * dt;
-                    item.y += item.vy * dt;
-                    item.rot += item.rotSpeed * dt;
-
-                    if (item.x < 45 || item.x > W - 45) {
-                        item.vx *= -1;
-                    }
-
-                    if (
-                        Math.abs(item.x - catchX) < catchRadiusX &&
-                        Math.abs(item.y - catchY) < catchRadiusY
-                    ) {
-                        if (item.type === 'apple') {
-                            game.combo += 1;
-                            game.applesCaught += 1;
-                            game.score = game.applesCaught;
-                            player.catchSquash = 1;
-                            sfx.catchApple(game.combo);
-                            spawnBurst(item.x, item.y, ['#fef08a', '#facc15', '#f59e0b'], 12);
-                            spawnPopup(item.x, item.y - 16, '+1', '#fde047');
-
-                            const newLevel = Math.floor(game.applesCaught / 30) + 1;
-                            if (newLevel > game.speedLevel) {
-                                game.speedLevel = newLevel;
-                                sfx.catchAmbrosia();
-                                spawnPopup(W / 2, H * 0.36, `⚡ СКОРОСТЬ x${game.speedLevel}!`, '#38bdf8');
-                            }
-
-                            syncHUD();
-                        } else if (item.type === 'ambrosia') {
-                            const healed = game.lives < 3;
-                            if (healed) game.lives += 1;
-                            player.catchSquash = 1;
+                        // За каждые 250 яблок подряд выдаём +1 заряд щита для ручной активации
+                        if (game.combo > 0 && game.combo % 250 === 0) {
+                            game.shieldCharges += 1;
                             sfx.catchAmbrosia();
-                            spawnBurst(item.x, item.y, ['#6ee7b7', '#10b981', '#fef08a'], 18);
-                            spawnPopup(item.x, item.y - 18, healed ? 'АМБРОЗИЯ +❤️' : 'ПОЛНЫЕ ❤️', '#6ee7b7');
-                            syncHUD();
+                            spawnBurst(player.x, H - 140, ['#38bdf8', '#67e8f9', '#facc15', '#ffffff'], 24);
+                            spawnPopup(W / 2, H * 0.28, `🛡️ ЩИТ ДОСТУПЕН (${game.shieldCharges})! НАЖМИ КНОПКУ`, '#67e8f9');
+                        }
+
+                        const newLevel = Math.floor(game.applesCaught / 30) + 1;
+                        if (newLevel > game.speedLevel) {
+                            game.speedLevel = newLevel;
+                            sfx.catchAmbrosia();
+                            spawnPopup(W / 2, H * 0.36, `⚡ СКОРОСТЬ x${game.speedLevel}!`, '#38bdf8');
+                        }
+
+                        syncHUD();
+                    } else if (item.type === 'ambrosia') {
+                        const healed = game.lives < 3;
+                        if (healed) game.lives += 1;
+                        player.catchSquash = 1;
+                        sfx.catchAmbrosia();
+                        spawnBurst(item.x, item.y, ['#6ee7b7', '#10b981', '#fef08a'], 18);
+                        spawnPopup(item.x, item.y - 18, healed ? 'АМБРОЗИЯ +❤️' : 'ПОЛНЫЕ ❤️', '#6ee7b7');
+                        syncHUD();
+                    } else {
+                        if (game.shieldTime > 0) {
+                            sfx.catchApple(10);
+                            spawnBurst(item.x, item.y, ['#38bdf8', '#67e8f9', '#fef08a'], 16);
+                            spawnPopup(item.x, item.y - 18, '🛡️ БЛОК МОЛНИИ!', '#67e8f9');
                         } else {
                             game.lives -= 1;
                             game.combo = 0;
@@ -1563,12 +1569,17 @@
                                 break;
                             }
                         }
-                        game.items.splice(i, 1);
-                        continue;
                     }
+                    game.items.splice(i, 1);
+                    continue;
+                }
 
-                    if (item.y > H - 42) {
-                        if (item.type === 'apple') {
+                if (item.y > H - 42) {
+                    if (item.type === 'apple') {
+                        if (game.shieldTime > 0) {
+                            spawnBurst(item.x, H - 46, ['#38bdf8', '#fef08a'], 8);
+                            spawnPopup(item.x, H - 70, '🛡️ СПАСЕНО!', '#67e8f9');
+                        } else {
                             game.lives -= 1;
                             game.combo = 0;
                             game.shakeTime = 0.22;
@@ -1582,32 +1593,16 @@
                                 break;
                             }
                         }
-                        game.items.splice(i, 1);
                     }
+                    game.items.splice(i, 1);
                 }
-            }
-
-            for (let i = game.particles.length - 1; i >= 0; i--) {
-                const p = game.particles[i];
-                p.x += p.vx * dt;
-                p.y += p.vy * dt;
-                p.vy += 320 * dt;
-                p.life -= dt;
-                if (p.life <= 0) game.particles.splice(i, 1);
-            }
-
-            for (let i = game.popups.length - 1; i >= 0; i--) {
-                const pop = game.popups[i];
-                pop.y -= 52 * dt;
-                pop.life -= dt;
-                if (pop.life <= 0) game.popups.splice(i, 1);
             }
         }
 
         function render() {
             ctx.save();
             if (game.shakeTime > 0) {
-                const mag = game.shakeTime * 28;
+                const mag = game.shakeTime * 32;
                 ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
             }
 
@@ -1693,6 +1688,21 @@
             if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D' || e.key === 'в' || e.key === 'В') {
                 keys.right = true;
             }
+            if (e.code === 'Space' || e.key === 's' || e.key === 'S' || e.key === 'ы' || e.key === 'Ы') {
+                if (game.running && game.shieldCharges > 0 && game.shieldTime <= 0) {
+                    e.preventDefault();
+                    activateManualShield();
+                }
+            }
+        });
+
+        shieldBtn.addEventListener('pointerdown', (e) => {
+            e.stopPropagation();
+            activateManualShield();
+        });
+        shieldBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            activateManualShield();
         });
 
         window.addEventListener('keyup', (e) => {
