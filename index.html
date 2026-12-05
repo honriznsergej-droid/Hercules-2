@@ -78,7 +78,7 @@
             </div>
 
             <!-- Компактная кнопка замедления возле серии (без надписи «Замедление») -->
-            <button id="slow-btn" type="button" title="Замедление 5с (-4 скорость) · ПКМ или тап" class="bg-slate-950/75 hover:bg-indigo-950/85 active:scale-95 disabled:opacity-45 backdrop-blur-md border border-indigo-300/60 rounded-2xl px-2.5 py-2 sm:px-3 sm:py-2.5 shadow-xl flex items-center gap-1.5 text-white cursor-pointer transition">
+            <button id="slow-btn" type="button" title="5 сек (-4 скорость) · ПКМ или тап" class="bg-slate-950/75 hover:bg-indigo-950/85 active:scale-95 disabled:opacity-45 backdrop-blur-md border border-indigo-300/60 rounded-2xl px-2.5 py-2 sm:px-3 sm:py-2.5 shadow-xl flex items-center gap-1.5 text-white cursor-pointer transition">
                 <span class="text-base sm:text-lg leading-none">⏳</span>
                 <span id="slow-btn-count" class="text-sm sm:text-base font-black text-indigo-200 leading-none">3/3</span>
             </button>
@@ -213,15 +213,11 @@
     <script>
         /**
          * =========================================================================
-         * ССЫЛКА НА GOOGLE APPS SCRIPT, API ПРОВЕРКИ ПОДАРКА И TELEGRAM-БОТ
+         * ССЫЛКА НА GOOGLE APPS SCRIPT И ЮЗЕРНЕЙМ TELEGRAM-БОТА
          * =========================================================================
          */
         const GOOGLE_SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbweR7iJaHcgD2My8FgyI2HFxrXDCMlbScyoi_x7K2Pnl_opf3EzVgxiQtyk9Oi7jJkA/exec';
         const TELEGRAM_BOT_USERNAME = '@HerculesApp';
-
-        // Эндпоинт бэкенда бота для проверки подарка коллекции MoneyPot (модель Hercules).
-        // Если сервер проверяет подарок по другому URL, замените значение ниже.
-        const GIFT_VERIFY_API_URL = 'https://gramziloflipboard.xyz/game/gift-check';
 
         /**
          * НАСТРОЙКИ ЗАМЕДЛЕНИЯ ВРЕМЕНИ И БОНУСА ХОЛДЕРА ПОДАРКА
@@ -473,10 +469,6 @@
             return `${y}-${m}-${d}`;
         }
 
-        function getHolderCacheKey() {
-            return `heracles_moneypot_holder_v1_${playerProfile.id}`;
-        }
-
         function matchesMoneyPotHercules(payload) {
             if (!payload || typeof payload !== 'object') return false;
             if (
@@ -506,20 +498,11 @@
         function markAsMoneyPotHolder(isHolder) {
             if (!isHolder) return;
             botVerifiedHolder = true;
-            try {
-                localStorage.setItem(getHolderCacheKey(), '1');
-            } catch (e) {}
             syncDailySlowState();
         }
 
         function detectMoneyPotHerculesHolder() {
             if (botVerifiedHolder) return true;
-
-            try {
-                if (localStorage.getItem(getHolderCacheKey()) === '1') {
-                    return true;
-                }
-            } catch (e) {}
 
             if (window.__HERACLES_GIFT__ && matchesMoneyPotHercules(window.__HERACLES_GIFT__)) {
                 return true;
@@ -562,31 +545,6 @@
             }
 
             return false;
-        }
-
-        async function verifyMoneyPotHerculesFromServer() {
-            const url = (GIFT_VERIFY_API_URL || '').trim();
-            if (!url || !/^https:\/\//.test(url)) return;
-            const userId = tgUser && tgUser.id ? tgUser.id : null;
-            const initData = tgApp && tgApp.initData ? tgApp.initData : '';
-            if (!userId && !initData) return;
-
-            try {
-                const res = await fetch(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        init_data: initData,
-                        user_id: userId,
-                        collection: SLOW_MOTION_CONFIG.requiredCollection,
-                        model: SLOW_MOTION_CONFIG.requiredModel
-                    })
-                });
-                const data = await res.json().catch(() => null);
-                if (data && matchesMoneyPotHercules(data)) {
-                    markAsMoneyPotHolder(true);
-                }
-            } catch (e) {}
         }
 
         function getSlowStorageKey() {
@@ -1652,7 +1610,6 @@
         function startGame() {
             sfx.init();
             syncDailySlowState();
-            verifyMoneyPotHerculesFromServer();
             const prevHigh = game.highScore;
             game.running = true;
             game.score = 0;
@@ -2066,7 +2023,6 @@
         });
 
         syncDailySlowState();
-        verifyMoneyPotHerculesFromServer();
         renderLeaderboard();
         fetchGoogleSheetLeaderboard();
         setInterval(fetchGoogleSheetLeaderboard, 20000);
