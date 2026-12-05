@@ -91,7 +91,7 @@
             </div>
 
             <!-- Маленькая кнопка замедления возле серии (горит, когда есть заряды) -->
-            <button id="slow-btn" type="button" title="5 сек (-4 скорость)" class="slow-ready-glow bg-indigo-950/80 hover:bg-indigo-900/90 active:scale-90 disabled:opacity-45 backdrop-blur-md border border-indigo-300/70 rounded-2xl px-2.5 py-2 sm:px-3 sm:py-2.5 flex items-center gap-1 text-white cursor-pointer transition">
+            <button id="slow-btn" type="button" title="5 сек (-4 уровня скорости) · ПКМ или тап" class="slow-ready-glow bg-indigo-950/80 hover:bg-indigo-900/90 active:scale-90 disabled:opacity-45 backdrop-blur-md border border-indigo-300/70 rounded-2xl px-2.5 py-2 sm:px-3 sm:py-2.5 flex items-center gap-1 text-white cursor-pointer transition">
                 <span class="text-base sm:text-lg leading-none">⏳</span>
                 <span id="slow-btn-count" class="text-xs sm:text-sm font-black text-indigo-100 leading-none">3/3</span>
             </button>
@@ -139,7 +139,7 @@
                 <div class="flex items-center gap-2.5 min-w-0">
                     <span class="text-xl shrink-0">⏳</span>
                     <div class="min-w-0">
-                        <div class="text-xs font-black text-indigo-200">5 сек (-4 скорость) · тап по ⏳ или ПКМ</div>
+                        <div class="text-xs font-black text-indigo-200">-4 уровня скорости на 5 сек · тап по ⏳ или ПКМ</div>
                         <div id="slow-menu-desc" class="text-[11px] font-bold text-indigo-100/75 truncate">3 в сутки (неиспользованные сгорают в 00:00)</div>
                     </div>
                 </div>
@@ -234,12 +234,12 @@
 
         /**
          * НАСТРОЙКИ ЗАМЕДЛЕНИЯ ВРЕМЕНИ (3 заряда в сутки, сгорают при смене дня)
+         * Снижает текущий уровень скорости на 4 (например: 8x -> 4x, 4x -> 1x, 3x -> 1x) на 5 секунд.
          */
         const SLOW_MOTION_CONFIG = {
             dailyCharges: 3,
             durationSec: 5.0,
-            speedPenalty: 4,
-            minFallSpeed: 40
+            levelDrop: 4
         };
 
         /**
@@ -465,6 +465,13 @@
             });
         }
 
+        function getEffectiveSpeedLevel() {
+            if (game.slowTime > 0) {
+                return Math.max(1, game.speedLevel - SLOW_MOTION_CONFIG.levelDrop);
+            }
+            return game.speedLevel;
+        }
+
         // Логика суточных зарядов замедления: 3 штуки в сутки, неиспользованные сгорают при смене дня
         function getTodayDateKey() {
             const now = new Date();
@@ -541,9 +548,10 @@
             game.slowTime = SLOW_MOTION_CONFIG.durationSec;
             saveDailySlowState();
 
+            const reducedLevel = getEffectiveSpeedLevel();
             sfx.activateSlow();
             spawnBurst(player.x, H - 140, ['#818cf8', '#c084fc', '#e0e7ff'], 20);
-            spawnPopup(W / 2, H * 0.32, '⏳ 5 СЕК (-4 СКОРОСТЬ)!', '#c7d2fe');
+            spawnPopup(W / 2, H * 0.32, `⏳ СКОРОСТЬ x${reducedLevel} (5 СЕК)!`, '#c7d2fe');
             updateSlowUI();
         }
 
@@ -1359,14 +1367,16 @@
                 type = 'ambrosia';
             }
 
-            const levelBoost = (game.speedLevel - 1) * 75;
-            const baseSpeed = 230 + levelBoost;
+            const speedFactor = 0.92 + Math.random() * 0.24;
+            const effectiveLevel = getEffectiveSpeedLevel();
+            const baseSpeed = 230 + (effectiveLevel - 1) * 75;
             game.items.push({
                 x,
                 y: 34,
                 type,
-                vy: baseSpeed * (0.92 + Math.random() * 0.24),
-                vx: (Math.random() - 0.5) * (45 + (game.speedLevel - 1) * 10),
+                speedFactor,
+                vy: baseSpeed * speedFactor,
+                vx: (Math.random() - 0.5) * (45 + (effectiveLevel - 1) * 10),
                 rot: Math.random() * Math.PI * 2,
                 rotSpeed: (Math.random() - 0.5) * 4,
                 radius: 12
@@ -1634,10 +1644,13 @@
             }
             player.visualFacing += (player.facing - player.visualFacing) * Math.min(1, dt * 14);
 
+            const effectiveLevel = getEffectiveSpeedLevel();
+            const currentBaseSpeed = 230 + (effectiveLevel - 1) * 75;
+
             game.spawnTimer -= dt;
             if (game.spawnTimer <= 0) {
                 spawnFallingItem();
-                const baseInterval = Math.max(0.28, 0.78 - (game.speedLevel - 1) * 0.06);
+                const baseInterval = Math.max(0.28, 0.78 - (effectiveLevel - 1) * 0.06);
                 game.spawnTimer = baseInterval * (0.75 + Math.random() * 0.5);
             }
 
@@ -1648,11 +1661,10 @@
 
             for (let i = game.items.length - 1; i >= 0; i--) {
                 const item = game.items[i];
-                const effectiveVy = game.slowTime > 0
-                    ? Math.max(SLOW_MOTION_CONFIG.minFallSpeed, item.vy - SLOW_MOTION_CONFIG.speedPenalty)
-                    : item.vy;
+                const factor = item.speedFactor || 1;
+                item.vy = currentBaseSpeed * factor;
                 item.x += item.vx * dt;
-                item.y += effectiveVy * dt;
+                item.y += item.vy * dt;
                 item.rot += item.rotSpeed * dt;
 
                 if (item.x < 45) {
