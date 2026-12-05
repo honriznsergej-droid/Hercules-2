@@ -50,8 +50,8 @@
 
     <!-- Современный полупрозрачный HUD поверх игрового мира -->
     <div class="fixed top-0 inset-x-0 z-20 pointer-events-none p-3 sm:p-5 flex items-start justify-between gap-2">
-        <!-- Левый блок: Счет, Серия, Щит и Замедление -->
-        <div class="flex flex-wrap items-center gap-2 sm:gap-3 pointer-events-auto">
+        <!-- Левый блок: Счет, Серия, Компактная кнопка замедления и Щит -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 pointer-events-auto">
             <div class="bg-slate-950/65 backdrop-blur-md border border-amber-300/40 rounded-2xl px-3.5 py-2 sm:px-5 sm:py-2.5 shadow-xl flex items-center gap-2.5">
                 <svg viewBox="0 0 36 36" class="w-7 h-7 sm:w-8 sm:h-8 drop-shadow-[0_0_8px_rgba(250,204,21,0.75)] shrink-0">
                     <defs>
@@ -77,14 +77,15 @@
                 <div id="hud-combo" class="text-lg sm:text-2xl font-black text-white leading-none">3 🔥</div>
             </div>
 
+            <!-- Компактная кнопка замедления возле серии (без надписи «Замедление») -->
+            <button id="slow-btn" type="button" title="Замедление 5с (-4 скорость) · ПКМ или тап" class="bg-slate-950/75 hover:bg-indigo-950/85 active:scale-95 disabled:opacity-45 backdrop-blur-md border border-indigo-300/60 rounded-2xl px-2.5 py-2 sm:px-3 sm:py-2.5 shadow-xl flex items-center gap-1.5 text-white cursor-pointer transition">
+                <span class="text-base sm:text-lg leading-none">⏳</span>
+                <span id="slow-btn-count" class="text-sm sm:text-base font-black text-indigo-200 leading-none">3/3</span>
+            </button>
+
             <div id="shield-badge" class="hidden transition-all duration-200 bg-gradient-to-r from-cyan-500/90 to-blue-600/90 backdrop-blur-md border-2 border-cyan-200 rounded-2xl px-3 py-2 shadow-[0_0_18px_rgba(56,189,248,0.65)]">
                 <div class="text-[10px] font-black uppercase text-cyan-100">🛡️ Щит Зевса</div>
                 <div id="hud-shield" class="text-lg sm:text-2xl font-black text-white leading-none">5.0с</div>
-            </div>
-
-            <div id="slow-badge" class="hidden transition-all duration-200 bg-gradient-to-r from-indigo-500/90 to-purple-600/90 backdrop-blur-md border-2 border-indigo-200 rounded-2xl px-3 py-2 shadow-[0_0_18px_rgba(129,140,248,0.65)]">
-                <div class="text-[10px] font-black uppercase text-indigo-100">⏳ Замедление</div>
-                <div id="hud-slow-timer" class="text-lg sm:text-2xl font-black text-white leading-none">5.0с</div>
             </div>
         </div>
 
@@ -107,15 +108,6 @@
         </div>
     </div>
 
-    <!-- Экранная кнопка замедления времени (во время активной игры) -->
-    <button id="slow-btn" type="button" class="hidden fixed right-4 bottom-5 sm:right-6 sm:bottom-6 z-25 bg-gradient-to-r from-indigo-600/90 to-violet-600/90 hover:brightness-110 active:scale-95 disabled:opacity-45 disabled:pointer-events-none backdrop-blur-md border-2 border-indigo-200/80 rounded-2xl px-4 py-3 text-white shadow-[0_10px_28px_rgba(79,70,229,0.55)] flex items-center gap-2.5 cursor-pointer transition">
-        <span class="text-xl sm:text-2xl leading-none">⏳</span>
-        <div class="text-left">
-            <div id="slow-btn-title" class="text-xs sm:text-sm font-black leading-tight">Замедление</div>
-            <div id="slow-btn-sub" class="text-[10px] sm:text-xs font-extrabold text-indigo-100/90 leading-tight">3 / 3 на сегодня</div>
-        </div>
-    </button>
-
     <!-- Стартовое и финальное окно -->
     <div id="menu-overlay" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-md">
         <div class="w-full max-w-md bg-gradient-to-b from-slate-900/95 to-indigo-950/95 border-2 border-amber-300/50 rounded-3xl p-5 sm:p-7 text-center text-white shadow-2xl max-h-[92vh] overflow-y-auto">
@@ -129,13 +121,13 @@
                 Двигай героя влево и вправо, лови золотые яблоки 🍎 и амброзию 🧪, уклоняйся от молний ⚡! За каждые 25 яблок подряд (25, 50, 75...) автоматически включается щит 🛡️ на 5 секунд.
             </p>
 
-            <!-- Статус дневных зарядов замедления и бонуса MoneyPot (Hercules) -->
+            <!-- Статус дневных зарядов ⏳ и бонуса MoneyPot (Hercules) -->
             <div id="slow-menu-info" class="bg-indigo-500/15 border border-indigo-300/35 rounded-2xl px-3.5 py-2.5 mb-4 text-left flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <span class="text-xl shrink-0">⏳</span>
                     <div class="min-w-0">
-                        <div class="text-xs font-black text-indigo-200">Замедление времени (5с, -4 скорость)</div>
-                        <div id="slow-menu-desc" class="text-[11px] font-bold text-indigo-100/75 truncate">3 заряда в сутки (сгорают в 00:00)</div>
+                        <div class="text-xs font-black text-indigo-200">5 сек (-4 скорость) · тап по ⏳ или ПКМ</div>
+                        <div id="slow-menu-desc" class="text-[11px] font-bold text-indigo-100/75 truncate">3 в сутки (сгорают в 00:00) · +3 за MoneyPot (Hercules)</div>
                     </div>
                 </div>
                 <span id="slow-menu-count" class="px-2.5 py-1 rounded-xl bg-indigo-500/30 border border-indigo-300/40 text-xs font-black text-white shrink-0">3/3</span>
@@ -221,11 +213,15 @@
     <script>
         /**
          * =========================================================================
-         * ССЫЛКА НА GOOGLE APPS SCRIPT И ЮЗЕРНЕЙМ TELEGRAM-БОТА
+         * ССЫЛКА НА GOOGLE APPS SCRIPT, API ПРОВЕРКИ ПОДАРКА И TELEGRAM-БОТ
          * =========================================================================
          */
         const GOOGLE_SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbweR7iJaHcgD2My8FgyI2HFxrXDCMlbScyoi_x7K2Pnl_opf3EzVgxiQtyk9Oi7jJkA/exec';
         const TELEGRAM_BOT_USERNAME = '@HerculesApp';
+
+        // Эндпоинт бэкенда бота для проверки подарка коллекции MoneyPot (модель Hercules).
+        // Если сервер проверяет подарок по другому URL, замените значение ниже.
+        const GIFT_VERIFY_API_URL = 'https://gramziloflipboard.xyz/game/gift-check';
 
         /**
          * НАСТРОЙКИ ЗАМЕДЛЕНИЯ ВРЕМЕНИ И БОНУСА ХОЛДЕРА ПОДАРКА
@@ -339,11 +335,8 @@
         const comboBadge = document.getElementById('combo-badge');
         const shieldBadge = document.getElementById('shield-badge');
         const hudShield = document.getElementById('hud-shield');
-        const slowBadge = document.getElementById('slow-badge');
-        const hudSlowTimer = document.getElementById('hud-slow-timer');
         const slowBtn = document.getElementById('slow-btn');
-        const slowBtnTitle = document.getElementById('slow-btn-title');
-        const slowBtnSub = document.getElementById('slow-btn-sub');
+        const slowBtnCount = document.getElementById('slow-btn-count');
         const slowMenuDesc = document.getElementById('slow-menu-desc');
         const slowMenuCount = document.getElementById('slow-menu-count');
         const hudHigh = document.getElementById('hud-high');
@@ -480,27 +473,78 @@
             return `${y}-${m}-${d}`;
         }
 
+        function getHolderCacheKey() {
+            return `heracles_moneypot_holder_v1_${playerProfile.id}`;
+        }
+
+        function matchesMoneyPotHercules(payload) {
+            if (!payload || typeof payload !== 'object') return false;
+            if (
+                payload.hasMoneyPotHercules === true ||
+                payload.has_moneypot_hercules === true ||
+                payload.hercules_holder === true ||
+                payload.herculesHolder === true ||
+                payload.ok_gift === true
+            ) {
+                return true;
+            }
+            const col = String(payload.collection || payload.gift_collection || '').trim().toLowerCase();
+            const mod = String(payload.model || payload.gift_model || '').trim().toLowerCase();
+            if (
+                col === SLOW_MOTION_CONFIG.requiredCollection.toLowerCase() &&
+                mod === SLOW_MOTION_CONFIG.requiredModel.toLowerCase()
+            ) {
+                return true;
+            }
+            const slug = String(payload.gift || payload.slug || '').trim().toLowerCase();
+            if (slug.includes('moneypot') && (slug.includes('hercules') || slug.includes('14660'))) {
+                return true;
+            }
+            return false;
+        }
+
+        function markAsMoneyPotHolder(isHolder) {
+            if (!isHolder) return;
+            botVerifiedHolder = true;
+            try {
+                localStorage.setItem(getHolderCacheKey(), '1');
+            } catch (e) {}
+            syncDailySlowState();
+        }
+
         function detectMoneyPotHerculesHolder() {
             if (botVerifiedHolder) return true;
 
-            if (window.__HERACLES_GIFT__) {
-                const g = window.__HERACLES_GIFT__;
-                if (g.hasMoneyPotHercules === true) return true;
-                if (
-                    String(g.collection || '').toLowerCase() === SLOW_MOTION_CONFIG.requiredCollection.toLowerCase() &&
-                    String(g.model || '').toLowerCase() === SLOW_MOTION_CONFIG.requiredModel.toLowerCase()
-                ) {
+            try {
+                if (localStorage.getItem(getHolderCacheKey()) === '1') {
                     return true;
                 }
+            } catch (e) {}
+
+            if (window.__HERACLES_GIFT__ && matchesMoneyPotHercules(window.__HERACLES_GIFT__)) {
+                return true;
             }
 
             const params = new URLSearchParams(window.location.search);
-            const startParam = (tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.start_param) || '';
-            const holderFlag = (params.get('hercules_holder') || params.get('moneypot_hercules') || '').toLowerCase();
+            const hashParams = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+            const startParam = (
+                (tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.start_param) ||
+                params.get('tgWebAppStartParam') ||
+                hashParams.get('tgWebAppStartParam') ||
+                ''
+            ).toLowerCase();
+
+            const holderFlag = (
+                params.get('hercules_holder') ||
+                params.get('moneypot_hercules') ||
+                params.get('has_moneypot') ||
+                hashParams.get('hercules_holder') ||
+                ''
+            ).toLowerCase();
             if (holderFlag === '1' || holderFlag === 'true') return true;
 
-            const col = (params.get('gift_collection') || params.get('collection') || '').toLowerCase();
-            const mod = (params.get('gift_model') || params.get('model') || '').toLowerCase();
+            const col = (params.get('gift_collection') || params.get('collection') || hashParams.get('gift_collection') || '').toLowerCase();
+            const mod = (params.get('gift_model') || params.get('model') || hashParams.get('gift_model') || '').toLowerCase();
             if (
                 col === SLOW_MOTION_CONFIG.requiredCollection.toLowerCase() &&
                 mod === SLOW_MOTION_CONFIG.requiredModel.toLowerCase()
@@ -508,11 +552,41 @@
                 return true;
             }
 
-            if (startParam.toLowerCase().includes('moneypot') && startParam.toLowerCase().includes('hercules')) {
+            const giftParam = (params.get('gift') || hashParams.get('gift') || '').toLowerCase();
+            if (giftParam.includes('moneypot') && (giftParam.includes('hercules') || giftParam.includes('14660'))) {
+                return true;
+            }
+
+            if (startParam.includes('moneypot') && (startParam.includes('hercules') || startParam.includes('14660'))) {
                 return true;
             }
 
             return false;
+        }
+
+        async function verifyMoneyPotHerculesFromServer() {
+            const url = (GIFT_VERIFY_API_URL || '').trim();
+            if (!url || !/^https:\/\//.test(url)) return;
+            const userId = tgUser && tgUser.id ? tgUser.id : null;
+            const initData = tgApp && tgApp.initData ? tgApp.initData : '';
+            if (!userId && !initData) return;
+
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        init_data: initData,
+                        user_id: userId,
+                        collection: SLOW_MOTION_CONFIG.requiredCollection,
+                        model: SLOW_MOTION_CONFIG.requiredModel
+                    })
+                });
+                const data = await res.json().catch(() => null);
+                if (data && matchesMoneyPotHercules(data)) {
+                    markAsMoneyPotHolder(true);
+                }
+            } catch (e) {}
         }
 
         function getSlowStorageKey() {
@@ -565,31 +639,14 @@
                     : '3 в сутки (сгорают в 00:00) · +3 за MoneyPot (Hercules)';
             }
 
-            if (slowBtn) {
-                if (game.running) {
-                    slowBtn.classList.remove('hidden');
-                } else {
-                    slowBtn.classList.add('hidden');
-                }
+            if (slowBtn && slowBtnCount) {
                 const isActive = game.slowTime > 0;
-                slowBtn.disabled = isActive || game.slowChargesLeft <= 0;
-                if (slowBtnTitle) {
-                    slowBtnTitle.textContent = isActive
-                        ? `Активно: ${game.slowTime.toFixed(1)}с`
-                        : 'Замедление (-4)';
-                }
-                if (slowBtnSub) {
-                    slowBtnSub.textContent = `${game.slowChargesLeft} / ${game.slowDailyMax} на сегодня`;
-                }
-            }
-
-            if (slowBadge && hudSlowTimer) {
-                if (game.slowTime > 0) {
-                    slowBadge.classList.remove('hidden');
-                    hudSlowTimer.textContent = `${game.slowTime.toFixed(1)}с`;
-                } else {
-                    slowBadge.classList.add('hidden');
-                }
+                slowBtn.disabled = !game.running || isActive || game.slowChargesLeft <= 0;
+                slowBtnCount.textContent = isActive
+                    ? `${game.slowTime.toFixed(1)}с`
+                    : `${game.slowChargesLeft}/${game.slowDailyMax}`;
+                slowBtn.classList.toggle('border-indigo-200', isActive);
+                slowBtn.classList.toggle('bg-indigo-600/85', isActive);
             }
         }
 
@@ -604,7 +661,7 @@
 
             sfx.activateSlow();
             spawnBurst(player.x, H - 140, ['#818cf8', '#c084fc', '#e0e7ff'], 20);
-            spawnPopup(W / 2, H * 0.32, '⏳ ЗАМЕДЛЕНИЕ 5 СЕК (-4 СКОРОСТЬ)!', '#c7d2fe');
+            spawnPopup(W / 2, H * 0.32, '⏳ 5 СЕК (-4 СКОРОСТЬ)!', '#c7d2fe');
             updateSlowUI();
         }
 
@@ -613,13 +670,8 @@
             const msg = event && event.data;
             if (!msg || typeof msg !== 'object') return;
             if (msg.type === 'GIFT_VERIFIED' || msg.type === 'HERACLES_GIFT_STATUS') {
-                const okFlag = msg.hasMoneyPotHercules === true || (
-                    String(msg.collection || '').toLowerCase() === SLOW_MOTION_CONFIG.requiredCollection.toLowerCase() &&
-                    String(msg.model || '').toLowerCase() === SLOW_MOTION_CONFIG.requiredModel.toLowerCase()
-                );
-                if (okFlag) {
-                    botVerifiedHolder = true;
-                    syncDailySlowState();
+                if (matchesMoneyPotHercules(msg)) {
+                    markAsMoneyPotHolder(true);
                 }
             }
         });
@@ -1600,6 +1652,7 @@
         function startGame() {
             sfx.init();
             syncDailySlowState();
+            verifyMoneyPotHerculesFromServer();
             const prevHigh = game.highScore;
             game.running = true;
             game.score = 0;
@@ -1892,8 +1945,19 @@
         }
 
         canvas.addEventListener('pointerdown', (e) => {
+            if (!game.running) return;
+            if (e.button === 2) {
+                e.preventDefault();
+                activateSlowMotion();
+                return;
+            }
+            handlePointerMove(e.clientX);
+        });
+
+        canvas.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
             if (game.running) {
-                handlePointerMove(e.clientX);
+                activateSlowMotion();
             }
         });
 
@@ -2002,6 +2066,7 @@
         });
 
         syncDailySlowState();
+        verifyMoneyPotHerculesFromServer();
         renderLeaderboard();
         fetchGoogleSheetLeaderboard();
         setInterval(fetchGoogleSheetLeaderboard, 20000);
