@@ -15,6 +15,8 @@
             box-sizing: border-box;
             user-select: none;
             -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
         }
         html, body {
             margin: 0;
@@ -48,7 +50,7 @@
 
     <!-- Современный полупрозрачный HUD поверх игрового мира -->
     <div class="fixed top-0 inset-x-0 z-20 pointer-events-none p-3 sm:p-5 flex items-start justify-between gap-2">
-        <!-- Левый блок: Счет, Серия и Индикатор активного щита -->
+        <!-- Левый блок: Счет, Серия, Щит и Замедление -->
         <div class="flex flex-wrap items-center gap-2 sm:gap-3 pointer-events-auto">
             <div class="bg-slate-950/65 backdrop-blur-md border border-amber-300/40 rounded-2xl px-3.5 py-2 sm:px-5 sm:py-2.5 shadow-xl flex items-center gap-2.5">
                 <svg viewBox="0 0 36 36" class="w-7 h-7 sm:w-8 sm:h-8 drop-shadow-[0_0_8px_rgba(250,204,21,0.75)] shrink-0">
@@ -79,6 +81,11 @@
                 <div class="text-[10px] font-black uppercase text-cyan-100">🛡️ Щит Зевса</div>
                 <div id="hud-shield" class="text-lg sm:text-2xl font-black text-white leading-none">5.0с</div>
             </div>
+
+            <div id="slow-badge" class="hidden transition-all duration-200 bg-gradient-to-r from-indigo-500/90 to-purple-600/90 backdrop-blur-md border-2 border-indigo-200 rounded-2xl px-3 py-2 shadow-[0_0_18px_rgba(129,140,248,0.65)]">
+                <div class="text-[10px] font-black uppercase text-indigo-100">⏳ Замедление</div>
+                <div id="hud-slow-timer" class="text-lg sm:text-2xl font-black text-white leading-none">5.0с</div>
+            </div>
         </div>
 
         <!-- Правый блок: Жизни, Рекорд, Рейтинг и Звук -->
@@ -100,6 +107,15 @@
         </div>
     </div>
 
+    <!-- Экранная кнопка замедления времени (во время активной игры) -->
+    <button id="slow-btn" type="button" class="hidden fixed right-4 bottom-5 sm:right-6 sm:bottom-6 z-25 bg-gradient-to-r from-indigo-600/90 to-violet-600/90 hover:brightness-110 active:scale-95 disabled:opacity-45 disabled:pointer-events-none backdrop-blur-md border-2 border-indigo-200/80 rounded-2xl px-4 py-3 text-white shadow-[0_10px_28px_rgba(79,70,229,0.55)] flex items-center gap-2.5 cursor-pointer transition">
+        <span class="text-xl sm:text-2xl leading-none">⏳</span>
+        <div class="text-left">
+            <div id="slow-btn-title" class="text-xs sm:text-sm font-black leading-tight">Замедление</div>
+            <div id="slow-btn-sub" class="text-[10px] sm:text-xs font-extrabold text-indigo-100/90 leading-tight">3 / 3 на сегодня</div>
+        </div>
+    </button>
+
     <!-- Стартовое и финальное окно -->
     <div id="menu-overlay" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-md">
         <div class="w-full max-w-md bg-gradient-to-b from-slate-900/95 to-indigo-950/95 border-2 border-amber-300/50 rounded-3xl p-5 sm:p-7 text-center text-white shadow-2xl max-h-[92vh] overflow-y-auto">
@@ -112,6 +128,18 @@
             <p id="menu-subtitle" class="text-xs sm:text-sm font-bold text-amber-100/80 mb-4 leading-relaxed">
                 Двигай героя влево и вправо, лови золотые яблоки 🍎 и амброзию 🧪, уклоняйся от молний ⚡! За каждые 25 яблок подряд (25, 50, 75...) автоматически включается щит 🛡️ на 5 секунд.
             </p>
+
+            <!-- Статус дневных зарядов замедления и бонуса MoneyPot (Hercules) -->
+            <div id="slow-menu-info" class="bg-indigo-500/15 border border-indigo-300/35 rounded-2xl px-3.5 py-2.5 mb-4 text-left flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="text-xl shrink-0">⏳</span>
+                    <div class="min-w-0">
+                        <div class="text-xs font-black text-indigo-200">Замедление времени (5с, -4 скорость)</div>
+                        <div id="slow-menu-desc" class="text-[11px] font-bold text-indigo-100/75 truncate">3 заряда в сутки (сгорают в 00:00)</div>
+                    </div>
+                </div>
+                <span id="slow-menu-count" class="px-2.5 py-1 rounded-xl bg-indigo-500/30 border border-indigo-300/40 text-xs font-black text-white shrink-0">3/3</span>
+            </div>
 
             <!-- Выбор персонажа -->
             <div class="grid grid-cols-2 gap-2.5 mb-4">
@@ -200,6 +228,20 @@
         const TELEGRAM_BOT_USERNAME = '@HerculesApp';
 
         /**
+         * НАСТРОЙКИ ЗАМЕДЛЕНИЯ ВРЕМЕНИ И БОНУСА ХОЛДЕРА ПОДАРКА
+         * Коллекция: MoneyPot | Модель: Hercules (+3 заряда в сутки)
+         */
+        const SLOW_MOTION_CONFIG = {
+            baseDailyCharges: 3,
+            holderBonusCharges: 3,
+            requiredCollection: 'MoneyPot',
+            requiredModel: 'Hercules',
+            durationSec: 5.0,
+            speedPenalty: 4,
+            minFallSpeed: 40
+        };
+
+        /**
          * ЗВУКОВОЙ СИНТЕЗАТОР (Web Audio API)
          */
         class SoundFX {
@@ -249,6 +291,23 @@
                     osc.stop(now + i * 0.05 + 0.23);
                 });
             }
+            activateSlow() {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                [660, 493.88, 392, 293.66].forEach((freq, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + i * 0.055);
+                    gain.gain.setValueAtTime(0.15, now + i * 0.055);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.22);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + i * 0.055);
+                    osc.stop(now + i * 0.055 + 0.23);
+                });
+            }
             missOrZap() {
                 if (!this.enabled) return;
                 this.init();
@@ -280,6 +339,13 @@
         const comboBadge = document.getElementById('combo-badge');
         const shieldBadge = document.getElementById('shield-badge');
         const hudShield = document.getElementById('hud-shield');
+        const slowBadge = document.getElementById('slow-badge');
+        const hudSlowTimer = document.getElementById('hud-slow-timer');
+        const slowBtn = document.getElementById('slow-btn');
+        const slowBtnTitle = document.getElementById('slow-btn-title');
+        const slowBtnSub = document.getElementById('slow-btn-sub');
+        const slowMenuDesc = document.getElementById('slow-menu-desc');
+        const slowMenuCount = document.getElementById('slow-menu-count');
         const hudHigh = document.getElementById('hud-high');
         const menuOverlay = document.getElementById('menu-overlay');
         const menuTitle = document.getElementById('menu-title');
@@ -333,6 +399,10 @@
             lives: 3,
             combo: 0,
             shieldTime: 0,
+            slowTime: 0,
+            slowChargesLeft: 3,
+            slowDailyMax: 3,
+            hasMoneyPotHercules: false,
             spawnTimer: 0.4,
             shakeTime: 0,
             time: 0,
@@ -398,6 +468,161 @@
                 playerProfile.name = clean || 'Герой Олимпа';
             });
         }
+
+        // Логика суточных зарядов замедления, сгорания и бонуса MoneyPot (модель Hercules)
+        let botVerifiedHolder = false;
+
+        function getTodayDateKey() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function detectMoneyPotHerculesHolder() {
+            if (botVerifiedHolder) return true;
+
+            if (window.__HERACLES_GIFT__) {
+                const g = window.__HERACLES_GIFT__;
+                if (g.hasMoneyPotHercules === true) return true;
+                if (
+                    String(g.collection || '').toLowerCase() === SLOW_MOTION_CONFIG.requiredCollection.toLowerCase() &&
+                    String(g.model || '').toLowerCase() === SLOW_MOTION_CONFIG.requiredModel.toLowerCase()
+                ) {
+                    return true;
+                }
+            }
+
+            const params = new URLSearchParams(window.location.search);
+            const startParam = (tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.start_param) || '';
+            const holderFlag = (params.get('hercules_holder') || params.get('moneypot_hercules') || '').toLowerCase();
+            if (holderFlag === '1' || holderFlag === 'true') return true;
+
+            const col = (params.get('gift_collection') || params.get('collection') || '').toLowerCase();
+            const mod = (params.get('gift_model') || params.get('model') || '').toLowerCase();
+            if (
+                col === SLOW_MOTION_CONFIG.requiredCollection.toLowerCase() &&
+                mod === SLOW_MOTION_CONFIG.requiredModel.toLowerCase()
+            ) {
+                return true;
+            }
+
+            if (startParam.toLowerCase().includes('moneypot') && startParam.toLowerCase().includes('hercules')) {
+                return true;
+            }
+
+            return false;
+        }
+
+        function getSlowStorageKey() {
+            return `heracles_slow_daily_v1_${playerProfile.id}`;
+        }
+
+        function syncDailySlowState() {
+            const today = getTodayDateKey();
+            const isHolder = detectMoneyPotHerculesHolder();
+            const dailyMax = SLOW_MOTION_CONFIG.baseDailyCharges + (isHolder ? SLOW_MOTION_CONFIG.holderBonusCharges : 0);
+            game.hasMoneyPotHercules = isHolder;
+            game.slowDailyMax = dailyMax;
+
+            let saved = null;
+            try {
+                saved = JSON.parse(localStorage.getItem(getSlowStorageKey()) || 'null');
+            } catch (e) {}
+
+            // При наступлении нового календарного дня старые неиспользованные заряды сгорают
+            if (!saved || saved.date !== today) {
+                game.slowChargesLeft = dailyMax;
+            } else {
+                const prevMax = Number(saved.dailyMax || SLOW_MOTION_CONFIG.baseDailyCharges);
+                const bonusDelta = Math.max(0, dailyMax - prevMax);
+                const prevRem = Math.max(0, Number(saved.remaining || 0));
+                game.slowChargesLeft = Math.min(dailyMax, prevRem + bonusDelta);
+            }
+
+            saveDailySlowState();
+            updateSlowUI();
+        }
+
+        function saveDailySlowState() {
+            try {
+                localStorage.setItem(getSlowStorageKey(), JSON.stringify({
+                    date: getTodayDateKey(),
+                    remaining: game.slowChargesLeft,
+                    dailyMax: game.slowDailyMax
+                }));
+            } catch (e) {}
+        }
+
+        function updateSlowUI() {
+            if (slowMenuCount) {
+                slowMenuCount.textContent = `${game.slowChargesLeft}/${game.slowDailyMax}`;
+            }
+            if (slowMenuDesc) {
+                slowMenuDesc.textContent = game.hasMoneyPotHercules
+                    ? '🎁 Бонус MoneyPot · Hercules: 6/сутки (сгорают в 00:00)'
+                    : '3 в сутки (сгорают в 00:00) · +3 за MoneyPot (Hercules)';
+            }
+
+            if (slowBtn) {
+                if (game.running) {
+                    slowBtn.classList.remove('hidden');
+                } else {
+                    slowBtn.classList.add('hidden');
+                }
+                const isActive = game.slowTime > 0;
+                slowBtn.disabled = isActive || game.slowChargesLeft <= 0;
+                if (slowBtnTitle) {
+                    slowBtnTitle.textContent = isActive
+                        ? `Активно: ${game.slowTime.toFixed(1)}с`
+                        : 'Замедление (-4)';
+                }
+                if (slowBtnSub) {
+                    slowBtnSub.textContent = `${game.slowChargesLeft} / ${game.slowDailyMax} на сегодня`;
+                }
+            }
+
+            if (slowBadge && hudSlowTimer) {
+                if (game.slowTime > 0) {
+                    slowBadge.classList.remove('hidden');
+                    hudSlowTimer.textContent = `${game.slowTime.toFixed(1)}с`;
+                } else {
+                    slowBadge.classList.add('hidden');
+                }
+            }
+        }
+
+        function activateSlowMotion() {
+            if (!game.running) return;
+            syncDailySlowState();
+            if (game.slowTime > 0 || game.slowChargesLeft <= 0) return;
+
+            game.slowChargesLeft -= 1;
+            game.slowTime = SLOW_MOTION_CONFIG.durationSec;
+            saveDailySlowState();
+
+            sfx.activateSlow();
+            spawnBurst(player.x, H - 140, ['#818cf8', '#c084fc', '#e0e7ff'], 20);
+            spawnPopup(W / 2, H * 0.32, '⏳ ЗАМЕДЛЕНИЕ 5 СЕК (-4 СКОРОСТЬ)!', '#c7d2fe');
+            updateSlowUI();
+        }
+
+        // Приём подтверждения подарка MoneyPot (Hercules) от бота / родительского Mini App
+        window.addEventListener('message', (event) => {
+            const msg = event && event.data;
+            if (!msg || typeof msg !== 'object') return;
+            if (msg.type === 'GIFT_VERIFIED' || msg.type === 'HERACLES_GIFT_STATUS') {
+                const okFlag = msg.hasMoneyPotHercules === true || (
+                    String(msg.collection || '').toLowerCase() === SLOW_MOTION_CONFIG.requiredCollection.toLowerCase() &&
+                    String(msg.model || '').toLowerCase() === SLOW_MOTION_CONFIG.requiredModel.toLowerCase()
+                );
+                if (okFlag) {
+                    botVerifiedHolder = true;
+                    syncDailySlowState();
+                }
+            }
+        });
 
         // Очищаем устаревший локальный кэш рейтинга — приоритет только у Google Таблицы
         try {
@@ -1368,10 +1593,13 @@
                     el.classList.add('opacity-30', 'scale-75');
                 }
             });
+
+            updateSlowUI();
         }
 
         function startGame() {
             sfx.init();
+            syncDailySlowState();
             const prevHigh = game.highScore;
             game.running = true;
             game.score = 0;
@@ -1380,6 +1608,7 @@
             game.lives = 3;
             game.combo = 0;
             game.shieldTime = 0;
+            game.slowTime = 0;
             game.spawnTimer = 0.25;
             game.items = [];
             game.particles = [];
@@ -1400,6 +1629,8 @@
 
         function endGame() {
             game.running = false;
+            game.slowTime = 0;
+            updateSlowUI();
             sfx.missOrZap();
 
             const prevHigh = parseInt(menuOverlay.dataset.prevHigh || '0', 10);
@@ -1429,6 +1660,11 @@
             if (game.shieldTime > 0) {
                 game.shieldTime = Math.max(0, game.shieldTime - dt);
                 syncHUD();
+            }
+
+            if (game.slowTime > 0) {
+                game.slowTime = Math.max(0, game.slowTime - dt);
+                updateSlowUI();
             }
 
             if (game.shakeTime > 0) {
@@ -1489,8 +1725,11 @@
 
             for (let i = game.items.length - 1; i >= 0; i--) {
                 const item = game.items[i];
+                const effectiveVy = game.slowTime > 0
+                    ? Math.max(SLOW_MOTION_CONFIG.minFallSpeed, item.vy - SLOW_MOTION_CONFIG.speedPenalty)
+                    : item.vy;
                 item.x += item.vx * dt;
-                item.y += item.vy * dt;
+                item.y += effectiveVy * dt;
                 item.rot += item.rotSpeed * dt;
 
                 if (item.x < 45) {
@@ -1597,6 +1836,13 @@
             drawBackground();
             drawBgMonkeys();
 
+            if (game.slowTime > 0) {
+                ctx.save();
+                ctx.fillStyle = 'rgba(79, 70, 229, 0.14)';
+                ctx.fillRect(0, 0, W, H);
+                ctx.restore();
+            }
+
             for (const item of game.items) {
                 drawFallingItem(item);
             }
@@ -1690,6 +1936,11 @@
         });
 
         playBtn.addEventListener('click', startGame);
+        slowBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+        slowBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            activateSlowMotion();
+        });
 
         soundBtn.addEventListener('click', () => {
             sfx.enabled = !sfx.enabled;
@@ -1750,6 +2001,7 @@
             }
         });
 
+        syncDailySlowState();
         renderLeaderboard();
         fetchGoogleSheetLeaderboard();
         setInterval(fetchGoogleSheetLeaderboard, 20000);
