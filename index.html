@@ -117,7 +117,7 @@
                 ГЕРАКЛ: ЗОЛОТЫЕ ЯБЛОКИ
             </h1>
             <p id="menu-subtitle" class="text-xs sm:text-sm font-bold text-amber-100/80 mb-4 leading-relaxed">
-                Двигай героя влево и вправо, лови золотые яблоки 🍎, амброзию 🧪 и редкие фиолетовые песочные часы ⏳ (замедление на 5 сек), уклоняйся от молний ⚡! За каждые 25 яблок подряд включается щит 🛡️ на 5 секунд.
+                Двигай героя влево и вправо, лови золотые яблоки 🍎, амброзию 🧪 и редкие фиолетовые песочные часы ⏳ (с x5, замедление на 5 сек), уклоняйся от молний ⚡! За каждые 25 яблок подряд включается щит 🛡️ на 5 секунд.
             </p>
 
             <!-- Выбор персонажа -->
@@ -207,12 +207,17 @@
         const TELEGRAM_BOT_USERNAME = '@HerculesApp';
 
         /**
-         * НАСТРОЙКИ ЗАМЕДЛЕНИЯ ВРЕМЕНИ (падают редкие фиолетовые песочные часы)
-         * Снижает текущий уровень скорости на 4 (например: 8x -> 4x, 4x -> 1x, 3x -> 1x) на 5 секунд.
+         * НАСТРОЙКИ ЗАМЕДЛЕНИЯ ВРЕМЕНИ:
+         * - Падает только начиная с уровня скорости x5 (speedLevel >= 5)
+         * - Редко: не чаще одного раза за каждые 30 яблок (в каждом блоке из 30 яблок)
+         * - Снижает текущий уровень скорости на 4 (например: 8x -> 4x, 4x -> 1x, 3x -> 1x) на 5 секунд
          */
         const SLOW_MOTION_CONFIG = {
             durationSec: 5.0,
-            levelDrop: 4
+            levelDrop: 4,
+            minSpeedLevel: 5,
+            cycleApples: 30,
+            spawnChanceInCycle: 0.12
         };
 
         /**
@@ -369,6 +374,7 @@
             combo: 0,
             shieldTime: 0,
             slowTime: 0,
+            lastHourglassCycle: -1,
             spawnTimer: 0.4,
             shakeTime: 0,
             time: 0,
@@ -1257,13 +1263,18 @@
             const roll = Math.random();
             let type = 'apple';
 
+            const currentCycle = Math.floor(game.applesCaught / SLOW_MOTION_CONFIG.cycleApples);
+            const canSpawnHourglass =
+                game.speedLevel >= SLOW_MOTION_CONFIG.minSpeedLevel &&
+                game.lastHourglassCycle !== currentCycle;
+
             if (roll < 0.14 && game.score >= 3) {
                 type = 'lightning';
             } else if (roll < 0.22) {
                 type = 'ambrosia';
-            } else if (roll < 0.27 && game.score >= 2) {
-                // Редкие фиолетовые песочные часы (~5% шанс)
+            } else if (canSpawnHourglass && Math.random() < SLOW_MOTION_CONFIG.spawnChanceInCycle) {
                 type = 'hourglass';
+                game.lastHourglassCycle = currentCycle;
             }
 
             const speedFactor = 0.92 + Math.random() * 0.24;
@@ -1497,6 +1508,7 @@
             game.combo = 0;
             game.shieldTime = 0;
             game.slowTime = 0;
+            game.lastHourglassCycle = -1;
             game.spawnTimer = 0.25;
             game.items = [];
             game.particles = [];
