@@ -41,19 +41,6 @@
             height: 100%;
             touch-action: none;
         }
-        @keyframes slowGlowPulse {
-            0%, 100% {
-                box-shadow: 0 0 12px rgba(129, 140, 248, 0.55), 0 0 22px rgba(99, 102, 241, 0.3);
-                border-color: rgba(199, 210, 254, 0.85);
-            }
-            50% {
-                box-shadow: 0 0 18px rgba(165, 180, 252, 0.85), 0 0 30px rgba(129, 140, 248, 0.5);
-                border-color: rgba(224, 231, 255, 1);
-            }
-        }
-        .slow-ready-glow {
-            animation: slowGlowPulse 1.8s ease-in-out infinite;
-        }
     </style>
 </head>
 <body class="relative w-screen h-screen overflow-hidden">
@@ -63,7 +50,7 @@
 
     <!-- Современный полупрозрачный HUD поверх игрового мира -->
     <div class="fixed top-0 inset-x-0 z-20 pointer-events-none p-3 sm:p-5 flex items-start justify-between gap-2">
-        <!-- Левый блок: Счет, Серия, Компактная кнопка замедления и Щит -->
+        <!-- Левый блок: Счет, Серия, Замедление и Щит -->
         <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 pointer-events-auto">
             <div class="bg-slate-950/65 backdrop-blur-md border border-amber-300/40 rounded-2xl px-3.5 py-2 sm:px-5 sm:py-2.5 shadow-xl flex items-center gap-2.5">
                 <svg viewBox="0 0 36 36" class="w-7 h-7 sm:w-8 sm:h-8 drop-shadow-[0_0_8px_rgba(250,204,21,0.75)] shrink-0">
@@ -90,11 +77,10 @@
                 <div id="hud-combo" class="text-lg sm:text-2xl font-black text-white leading-none">3 🔥</div>
             </div>
 
-            <!-- Маленькая кнопка замедления возле серии (горит, когда есть заряды) -->
-            <button id="slow-btn" type="button" title="5 сек (-4 уровня скорости) · ПКМ или тап" class="slow-ready-glow bg-indigo-950/80 hover:bg-indigo-900/90 active:scale-90 disabled:opacity-45 backdrop-blur-md border border-indigo-300/70 rounded-2xl px-2.5 py-2 sm:px-3 sm:py-2.5 flex items-center gap-1 text-white cursor-pointer transition">
-                <span class="text-base sm:text-lg leading-none">⏳</span>
-                <span id="slow-btn-count" class="text-xs sm:text-sm font-black text-indigo-100 leading-none">3/3</span>
-            </button>
+            <div id="slow-badge" class="hidden transition-all duration-200 bg-gradient-to-r from-purple-600/90 to-indigo-700/90 backdrop-blur-md border-2 border-purple-200 rounded-2xl px-3 py-2 shadow-[0_0_18px_rgba(168,85,247,0.7)]">
+                <div class="text-[10px] font-black uppercase text-purple-100">⏳ Замедление</div>
+                <div id="hud-slow" class="text-lg sm:text-2xl font-black text-white leading-none">5.0с</div>
+            </div>
 
             <div id="shield-badge" class="hidden transition-all duration-200 bg-gradient-to-r from-cyan-500/90 to-blue-600/90 backdrop-blur-md border-2 border-cyan-200 rounded-2xl px-3 py-2 shadow-[0_0_18px_rgba(56,189,248,0.65)]">
                 <div class="text-[10px] font-black uppercase text-cyan-100">🛡️ Щит Зевса</div>
@@ -131,20 +117,8 @@
                 ГЕРАКЛ: ЗОЛОТЫЕ ЯБЛОКИ
             </h1>
             <p id="menu-subtitle" class="text-xs sm:text-sm font-bold text-amber-100/80 mb-4 leading-relaxed">
-                Двигай героя влево и вправо, лови золотые яблоки 🍎 и амброзию 🧪, уклоняйся от молний ⚡! За каждые 25 яблок подряд (25, 50, 75...) автоматически включается щит 🛡️ на 5 секунд.
+                Двигай героя влево и вправо, лови золотые яблоки 🍎, амброзию 🧪 и редкие фиолетовые песочные часы ⏳ (замедление на 5 сек), уклоняйся от молний ⚡! За каждые 25 яблок подряд включается щит 🛡️ на 5 секунд.
             </p>
-
-            <!-- Статус дневных зарядов ⏳ -->
-            <div id="slow-menu-info" class="bg-indigo-500/15 border border-indigo-300/35 rounded-2xl px-3.5 py-2.5 mb-4 text-left flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="text-xl shrink-0">⏳</span>
-                    <div class="min-w-0">
-                        <div class="text-xs font-black text-indigo-200">-4 уровня скорости на 5 сек · тап по ⏳ или ПКМ</div>
-                        <div id="slow-menu-desc" class="text-[11px] font-bold text-indigo-100/75 truncate">3 в сутки (неиспользованные сгорают в 00:00)</div>
-                    </div>
-                </div>
-                <span id="slow-menu-count" class="px-2.5 py-1 rounded-xl bg-indigo-500/30 border border-indigo-300/40 text-xs font-black text-white shrink-0">3/3</span>
-            </div>
 
             <!-- Выбор персонажа -->
             <div class="grid grid-cols-2 gap-2.5 mb-4">
@@ -233,11 +207,10 @@
         const TELEGRAM_BOT_USERNAME = '@HerculesApp';
 
         /**
-         * НАСТРОЙКИ ЗАМЕДЛЕНИЯ ВРЕМЕНИ (3 заряда в сутки, сгорают при смене дня)
+         * НАСТРОЙКИ ЗАМЕДЛЕНИЯ ВРЕМЕНИ (падают редкие фиолетовые песочные часы)
          * Снижает текущий уровень скорости на 4 (например: 8x -> 4x, 4x -> 1x, 3x -> 1x) на 5 секунд.
          */
         const SLOW_MOTION_CONFIG = {
-            dailyCharges: 3,
             durationSec: 5.0,
             levelDrop: 4
         };
@@ -340,10 +313,8 @@
         const comboBadge = document.getElementById('combo-badge');
         const shieldBadge = document.getElementById('shield-badge');
         const hudShield = document.getElementById('hud-shield');
-        const slowBtn = document.getElementById('slow-btn');
-        const slowBtnCount = document.getElementById('slow-btn-count');
-        const slowMenuDesc = document.getElementById('slow-menu-desc');
-        const slowMenuCount = document.getElementById('slow-menu-count');
+        const slowBadge = document.getElementById('slow-badge');
+        const hudSlow = document.getElementById('hud-slow');
         const hudHigh = document.getElementById('hud-high');
         const menuOverlay = document.getElementById('menu-overlay');
         const menuTitle = document.getElementById('menu-title');
@@ -398,7 +369,6 @@
             combo: 0,
             shieldTime: 0,
             slowTime: 0,
-            slowChargesLeft: SLOW_MOTION_CONFIG.dailyCharges,
             spawnTimer: 0.4,
             shakeTime: 0,
             time: 0,
@@ -472,87 +442,13 @@
             return game.speedLevel;
         }
 
-        // Логика суточных зарядов замедления: 3 штуки в сутки, неиспользованные сгорают при смене дня
-        function getTodayDateKey() {
-            const now = new Date();
-            const y = now.getFullYear();
-            const m = String(now.getMonth() + 1).padStart(2, '0');
-            const d = String(now.getDate()).padStart(2, '0');
-            return `${y}-${m}-${d}`;
-        }
-
-        function getSlowStorageKey() {
-            return `heracles_slow_daily_v2_${playerProfile.id}`;
-        }
-
-        function saveDailySlowState() {
-            try {
-                localStorage.setItem(getSlowStorageKey(), JSON.stringify({
-                    date: getTodayDateKey(),
-                    remaining: game.slowChargesLeft
-                }));
-            } catch (e) {}
-        }
-
-        function syncDailySlowState() {
-            const today = getTodayDateKey();
-            let saved = null;
-            try {
-                saved = JSON.parse(localStorage.getItem(getSlowStorageKey()) || 'null');
-            } catch (e) {}
-
-            // При наступлении нового календарного дня старые неиспользованные заряды сгорают
-            if (!saved || saved.date !== today) {
-                game.slowChargesLeft = SLOW_MOTION_CONFIG.dailyCharges;
-            } else {
-                game.slowChargesLeft = Math.max(
-                    0,
-                    Math.min(SLOW_MOTION_CONFIG.dailyCharges, Number(saved.remaining ?? SLOW_MOTION_CONFIG.dailyCharges))
-                );
-            }
-
-            saveDailySlowState();
-            updateSlowUI();
-        }
-
-        function updateSlowUI() {
-            const maxCharges = SLOW_MOTION_CONFIG.dailyCharges;
-            if (slowMenuCount) {
-                slowMenuCount.textContent = `${game.slowChargesLeft}/${maxCharges}`;
-            }
-            if (slowMenuDesc) {
-                slowMenuDesc.textContent = `${maxCharges} в сутки (неиспользованные сгорают в 00:00)`;
-            }
-
-            if (slowBtn && slowBtnCount) {
-                const isActive = game.slowTime > 0;
-                const hasCharges = game.slowChargesLeft > 0;
-                slowBtn.disabled = !game.running || isActive || !hasCharges;
-                slowBtnCount.textContent = isActive
-                    ? `${game.slowTime.toFixed(1)}с`
-                    : `${game.slowChargesLeft}/${maxCharges}`;
-
-                const shouldGlow = hasCharges && !isActive;
-                slowBtn.classList.toggle('slow-ready-glow', shouldGlow);
-                slowBtn.classList.toggle('border-indigo-200', isActive);
-                slowBtn.classList.toggle('bg-indigo-600/85', isActive);
-            }
-        }
-
-        function activateSlowMotion() {
-            if (!game.running) return;
-            syncDailySlowState();
-            if (game.slowTime > 0 || game.slowChargesLeft <= 0) return;
-
-            game.slowChargesLeft -= 1;
+        function triggerSlowMotionFromHourglass() {
             game.slowTime = SLOW_MOTION_CONFIG.durationSec;
-            saveDailySlowState();
-
             const reducedLevel = getEffectiveSpeedLevel();
             sfx.activateSlow();
-            spawnBurst(player.x, H - 140, ['#818cf8', '#c084fc', '#e0e7ff'], 20);
-            spawnPopup(W / 2, H * 0.32, `⏳ СКОРОСТЬ x${reducedLevel} (5 СЕК)!`, '#c7d2fe');
-            updateSlowUI();
+            spawnBurst(player.x, H - 140, ['#c084fc', '#a855f7', '#f3e8ff'], 22);
+            spawnPopup(W / 2, H * 0.32, `⏳ ЗАМЕДЛЕНИЕ 5 СЕК (x${reducedLevel})!`, '#e9d5ff');
+            syncHUD();
         }
 
         // Очищаем устаревший локальный кэш рейтинга — приоритет только у Google Таблицы
@@ -1365,6 +1261,9 @@
                 type = 'lightning';
             } else if (roll < 0.22) {
                 type = 'ambrosia';
+            } else if (roll < 0.27 && game.score >= 2) {
+                // Редкие фиолетовые песочные часы (~5% шанс)
+                type = 'hourglass';
             }
 
             const speedFactor = 0.92 + Math.random() * 0.24;
@@ -1445,6 +1344,56 @@
 
                 ctx.fillStyle = '#facc15';
                 ctx.fillRect(-7, -18, 14, 6);
+            } else if (item.type === 'hourglass') {
+                // Фиолетовые песочные часы по размеру как амброзия
+                const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, 34);
+                glow.addColorStop(0, 'rgba(192, 132, 252, 0.8)');
+                glow.addColorStop(1, 'rgba(147, 51, 234, 0)');
+                ctx.fillStyle = glow;
+                ctx.beginPath();
+                ctx.arc(0, 0, 34, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(216, 180, 254, 0.35)';
+                ctx.strokeStyle = '#e9d5ff';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(-12, -15);
+                ctx.lineTo(12, -15);
+                ctx.lineTo(2, 0);
+                ctx.lineTo(12, 15);
+                ctx.lineTo(-12, 15);
+                ctx.lineTo(-2, 0);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Фиолетовый песок в верхней и нижней колбе
+                ctx.fillStyle = '#a855f7';
+                ctx.beginPath();
+                ctx.moveTo(-8, -11);
+                ctx.lineTo(8, -11);
+                ctx.lineTo(0, -1);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#c084fc';
+                ctx.beginPath();
+                ctx.moveTo(-8, 13);
+                ctx.lineTo(8, 13);
+                ctx.lineTo(0, 5);
+                ctx.closePath();
+                ctx.fill();
+
+                // Верхняя и нижняя крышки часов
+                ctx.fillStyle = '#7e22ce';
+                ctx.strokeStyle = '#f3e8ff';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.roundRect(-14, -19, 28, 5, 2.5);
+                ctx.roundRect(-14, 14, 28, 5, 2.5);
+                ctx.fill();
+                ctx.stroke();
             } else {
                 ctx.shadowColor = '#ef4444';
                 ctx.shadowBlur = 16;
@@ -1509,6 +1458,15 @@
                 comboBadge.classList.remove('opacity-100', 'scale-100');
             }
 
+            if (slowBadge && hudSlow) {
+                if (game.slowTime > 0) {
+                    slowBadge.classList.remove('hidden');
+                    hudSlow.textContent = `${game.slowTime.toFixed(1)}с`;
+                } else {
+                    slowBadge.classList.add('hidden');
+                }
+            }
+
             if (game.shieldTime > 0) {
                 shieldBadge.classList.remove('hidden');
                 hudShield.textContent = `${game.shieldTime.toFixed(1)}с`;
@@ -1526,13 +1484,10 @@
                     el.classList.add('opacity-30', 'scale-75');
                 }
             });
-
-            updateSlowUI();
         }
 
         function startGame() {
             sfx.init();
-            syncDailySlowState();
             const prevHigh = game.highScore;
             game.running = true;
             game.score = 0;
@@ -1563,7 +1518,6 @@
         function endGame() {
             game.running = false;
             game.slowTime = 0;
-            updateSlowUI();
             sfx.missOrZap();
 
             const prevHigh = parseInt(menuOverlay.dataset.prevHigh || '0', 10);
@@ -1597,7 +1551,7 @@
 
             if (game.slowTime > 0) {
                 game.slowTime = Math.max(0, game.slowTime - dt);
-                updateSlowUI();
+                syncHUD();
             }
 
             if (game.shakeTime > 0) {
@@ -1712,6 +1666,9 @@
                         spawnBurst(item.x, item.y, ['#6ee7b7', '#10b981', '#fef08a'], 18);
                         spawnPopup(item.x, item.y - 18, healed ? 'АМБРОЗИЯ +❤️' : 'ПОЛНЫЕ ❤️', '#6ee7b7');
                         syncHUD();
+                    } else if (item.type === 'hourglass') {
+                        player.catchSquash = 1;
+                        triggerSlowMotionFromHourglass();
                     } else {
                         if (game.shieldTime > 0) {
                             sfx.catchApple(10);
@@ -1773,7 +1730,7 @@
 
             if (game.slowTime > 0) {
                 ctx.save();
-                ctx.fillStyle = 'rgba(79, 70, 229, 0.14)';
+                ctx.fillStyle = 'rgba(147, 51, 234, 0.14)';
                 ctx.fillRect(0, 0, W, H);
                 ctx.restore();
             }
@@ -1827,19 +1784,8 @@
         }
 
         canvas.addEventListener('pointerdown', (e) => {
-            if (!game.running) return;
-            if (e.button === 2) {
-                e.preventDefault();
-                activateSlowMotion();
-                return;
-            }
-            handlePointerMove(e.clientX);
-        });
-
-        canvas.addEventListener('contextmenu', (e) => {
-            e.preventDefault();
             if (game.running) {
-                activateSlowMotion();
+                handlePointerMove(e.clientX);
             }
         });
 
@@ -1882,11 +1828,6 @@
         });
 
         playBtn.addEventListener('click', startGame);
-        slowBtn.addEventListener('pointerdown', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            activateSlowMotion();
-        });
 
         soundBtn.addEventListener('click', () => {
             sfx.enabled = !sfx.enabled;
@@ -1947,7 +1888,6 @@
             }
         });
 
-        syncDailySlowState();
         renderLeaderboard();
         fetchGoogleSheetLeaderboard();
         setInterval(fetchGoogleSheetLeaderboard, 20000);
